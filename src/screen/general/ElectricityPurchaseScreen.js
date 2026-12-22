@@ -31,6 +31,7 @@ import { formatCurrency } from 'CONSTANT/formatCurrency';
 import { colors } from 'constants/colors';
 import { useThem } from 'constants/useTheme';
 import { StatusBarComponent } from 'component/StatusBar';
+import ServiceHeader from 'component/ServiceHeader';
 import { PaymentApiIPAddress } from 'utility/apiIPAdress';
 
 const QUICK_AMOUNTS = [1000, 2000, 5000, 10000, 20000];
@@ -187,17 +188,12 @@ export default function ElectricityPurchaseScreen({ navigation, route }) {
       <StatusBarComponent />
 
       {/* Header */}
-      <View style={[styles.header, { backgroundColor: themeColors.background, borderBottomColor: themeColors.border || '#E5E5EA', paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="arrow-back" size={24} color={themeColors.heading} />
-        </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: themeColors.heading }]}>Electricity</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('Orders')} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <View style={[styles.historyBtn, { borderColor: themeColors.border || '#E5E5EA' }]}>
-            <Ionicons name="time-outline" size={18} color={themeColors.primary} />
-          </View>
-        </TouchableOpacity>
-      </View>
+      <ServiceHeader
+        title="Electricity"
+        subtitle="Pay your prepaid or postpaid meter"
+        onBack={() => navigation.goBack()}
+        onRightPress={() => navigation.navigate('Orders')}
+      />
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
 
@@ -467,7 +463,7 @@ const styles = StyleSheet.create({
   providerScroll: { gap: 10, paddingBottom: 4 },
   providerCard: {
     width: 90, alignItems: 'center', paddingVertical: 12,
-    borderRadius: 12, borderWidth: 1, gap: 6,
+    borderRadius: 16, borderWidth: 1, gap: 6,
   },
   providerLogo:  { width: 40, height: 40 },
   providerLabel: { fontSize: 11, fontWeight: '700', textAlign: 'center' },
@@ -477,7 +473,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 14,
     gap: 6,
@@ -489,7 +485,7 @@ const styles = StyleSheet.create({
   meterTypeRow: { flexDirection: 'row', gap: 12 },
   meterTypeBtn: {
     flex: 1, paddingVertical: 14,
-    borderRadius: 12, alignItems: 'center',
+    borderRadius: 16, alignItems: 'center',
   },
   meterTypeBtnText: { fontSize: 15 },
 
@@ -508,7 +504,7 @@ const styles = StyleSheet.create({
 
   // Verify button
   verifyBtn: {
-    paddingVertical: 16, borderRadius: 14,
+    paddingVertical: 16, borderRadius: 18, shadowColor: '#4B2BE0', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 14, elevation: 6,
     alignItems: 'center', justifyContent: 'center',
   },
   verifyBtnText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
@@ -516,7 +512,7 @@ const styles = StyleSheet.create({
   // Provider badge (step 2)
   providerBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 12,
+    borderWidth: 1, borderRadius: 18, padding: 14, marginBottom: 12,
   },
   providerBadgeLogo: { width: 44, height: 44 },
   providerBadgeName: { fontSize: 16, fontWeight: '700' },
@@ -524,7 +520,7 @@ const styles = StyleSheet.create({
 
   // Confirm card
   confirmCard: {
-    borderRadius: 16, borderWidth: 1, padding: 20, marginBottom: 16,
+    borderRadius: 22, borderWidth: 1, padding: 20, marginBottom: 16,
   },
   confirmTitle:    { fontSize: 18, fontWeight: '800', marginBottom: 4 },
   confirmSubtitle: { fontSize: 13, marginBottom: 20 },
@@ -540,7 +536,7 @@ const styles = StyleSheet.create({
   // Pay Now
   payNowBtn: {
     backgroundColor: '#14B8A6', paddingVertical: 16,
-    borderRadius: 12, alignItems: 'center', marginTop: 20,
+    borderRadius: 18, shadowColor: '#4B2BE0', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 14, elevation: 6, alignItems: 'center', marginTop: 20,
   },
   payNowText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
   cancelLink: { alignItems: 'center', marginTop: 14, paddingBottom: 4 },

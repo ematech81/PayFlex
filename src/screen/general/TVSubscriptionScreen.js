@@ -30,6 +30,7 @@ import { useThem } from 'constants/useTheme';
 import { getTVBouquets, purchaseTVSubscription, renewTVSubscription, verifySmartcard } from 'AuthFunction/paymentService';
 import { customImages } from 'constants/serviceImages';
 import { StatusBarComponent } from 'component/StatusBar';
+import ServiceHeader from 'component/ServiceHeader';
 
 const TV_CONSTANTS = { LIMITS: { MIN_AMOUNT: 1000, MAX_AMOUNT: 100000 } };
 
@@ -234,17 +235,12 @@ export default function TVSubscriptionScreen({ navigation, route }) {
       <StatusBarComponent />
 
       {/* Header */}
-      <View style={[styles.header, { backgroundColor: themeColors.background, borderBottomColor: themeColors.border || '#E5E5EA', paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="arrow-back" size={24} color={themeColors.heading} />
-        </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: themeColors.heading }]}>Cable TV</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('Orders')} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <View style={[styles.helpBtn, { borderColor: themeColors.border || '#E5E5EA' }]}>
-            <Ionicons name="time-outline" size={18} color={themeColors.primary} />
-          </View>
-        </TouchableOpacity>
-      </View>
+      <ServiceHeader
+        title="Cable TV"
+        subtitle="Renew DStv, GOtv and StarTimes"
+        onBack={() => navigation.goBack()}
+        onRightPress={() => navigation.navigate('Orders')}
+      />
 
       {/* Step indicator */}
       <View style={[styles.steps, { backgroundColor: themeColors.background }]}>
@@ -558,7 +554,7 @@ const styles = StyleSheet.create({
 
   // Form card
   formCard: {
-    borderRadius: 16,
+    borderRadius: 22,
     borderWidth: 1,
     padding: 18,
     marginBottom: 16,
@@ -570,7 +566,7 @@ const styles = StyleSheet.create({
   providerRow: { flexDirection: 'row', gap: 8 },
   providerCard: {
     flex: 1, alignItems: 'center', paddingVertical: 12,
-    borderRadius: 12, borderWidth: 1, gap: 6,
+    borderRadius: 16, borderWidth: 1, gap: 6,
   },
   providerLogo:  { width: 34, height: 34 },
   providerLabel: { fontSize: 11, fontWeight: '600' },
@@ -580,7 +576,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 14,
     gap: 8,
@@ -592,7 +588,7 @@ const styles = StyleSheet.create({
   // Plan dropdown
   planDropdown: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 16,
     marginTop: 4,
     overflow: 'hidden',
   },
@@ -612,7 +608,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 15,
-    borderRadius: 12,
+    borderRadius: 18, shadowColor: '#4B2BE0', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 14, elevation: 6,
     gap: 8,
   },
   verifyBtnText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
@@ -638,7 +634,7 @@ const styles = StyleSheet.create({
 
   // Confirm card
   confirmCard: {
-    borderRadius: 16,
+    borderRadius: 22,
     borderWidth: 1,
     padding: 20,
     marginBottom: 16,
@@ -661,7 +657,7 @@ const styles = StyleSheet.create({
   payNowBtn: {
     backgroundColor: '#14B8A6',
     paddingVertical: 16,
-    borderRadius: 12,
+    borderRadius: 18, shadowColor: '#4B2BE0', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 14, elevation: 6,
     alignItems: 'center',
     marginTop: 20,
   },

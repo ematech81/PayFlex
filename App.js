@@ -187,17 +187,33 @@ function BottomTabs() {
           } else if (route.name === 'Invoices') {
             iconName = focused ? 'document-text' : 'document-text-outline';
           }
-          return <Ionicons name={iconName} size={size} color={color} />;
+          return <Ionicons name={iconName} size={24} color={color} />;
         },
-        tabBarActiveTintColor: themeColors.primary,
-        tabBarInactiveTintColor: themeColors.subheading,
+        tabBarActiveTintColor: isDarkMode ? '#B79CFF' : '#4B2BE0',
+        tabBarInactiveTintColor: isDarkMode ? '#8C97A6' : '#7B7A8E',
+        tabBarActiveBackgroundColor: isDarkMode ? 'rgba(139,92,246,0.18)' : '#EDE7FF',
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600', marginBottom: 2 },
+        tabBarItemStyle: {
+          borderRadius: 18,
+          marginHorizontal: 3,
+          marginTop: 8,
+          marginBottom: 4,
+          paddingVertical: 4,
+        },
         tabBarStyle: {
           height: tabBarHeight + insets.bottom,
           paddingBottom: insets.bottom > 0 ? insets.bottom : 5,
-          paddingTop: 5,
+          paddingTop: 0,
+          paddingHorizontal: 6,
           backgroundColor: themeColors.card,
-          borderTopWidth: 1,
-          borderTopColor: isDarkMode ? '#2a2a2a' : '#e0e0e0',
+          borderTopWidth: 0,
+          borderTopLeftRadius: 24,
+          borderTopRightRadius: 24,
+          shadowColor: '#4B2BE0',
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: 0.08,
+          shadowRadius: 12,
+          elevation: 16,
           display: keyboardVisible && Platform.OS === 'android' ? 'none' : 'flex',
         },
         headerShown: false,

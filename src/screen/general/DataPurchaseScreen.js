@@ -26,6 +26,7 @@ import { useServicePayment } from 'HOOKS/UseServicePayment';
 import PinSetupModal from 'component/PinSetUpModal';
 import { useWallet } from 'context/WalletContext';
 import { StatusBarComponent } from 'component/StatusBar';
+import ServiceHeader from 'component/ServiceHeader';
 
 // Constants & Utils
 import { NETWORK_PROVIDERS } from 'CONSTANT/providerConstant';
@@ -231,15 +232,12 @@ export default function DataPurchaseScreen({ navigation, route }) {
       <StatusBarComponent />
 
       {/* Header */}
-      <View style={[styles.header, { backgroundColor: themeColors.background, borderBottomColor: themeColors.border || '#E5E5EA', paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="arrow-back" size={24} color={themeColors.heading} />
-        </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: themeColors.heading }]}>Buy Data Bundle</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('Orders')} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Text style={[styles.headerRight, { color: themeColors.primary }]}>History</Text>
-        </TouchableOpacity>
-      </View>
+      <ServiceHeader
+        title="Buy Data Bundle"
+        subtitle="Affordable data for every network"
+        onBack={() => navigation.goBack()}
+        onRightPress={() => navigation.navigate('Orders')}
+      />
 
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingBottom: selectedPlan ? 120 : 40 }]}
@@ -464,7 +462,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 16,
     borderWidth: 1,
     gap: 6,
   },
@@ -490,7 +488,7 @@ const styles = StyleSheet.create({
   // Phone field
   fieldBox: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 2,
     marginBottom: 4,
@@ -562,8 +560,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   buyBtn: {
-    paddingVertical: 17,
-    borderRadius: 14,
+    paddingVertical: 18,
+    borderRadius: 18, shadowColor: '#4B2BE0', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 14, elevation: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },

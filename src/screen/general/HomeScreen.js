@@ -35,24 +35,24 @@ import AddWalletFund from 'component/AddWalletFund';
 
 const { width } = Dimensions.get('window');
 const CARD_PADDING = 16;
-const ICON_SIZE = 16;
+const ICON_SIZE = 22;
 
 const services = [
-  { id: 'betting',   label: 'Betting',       icon: <FontAwesome name="soccer-ball-o" size={ICON_SIZE} />,           screen: 'Betting',            gradient: ['#FF6B6B', '#FF8E53'] },
-  { id: 'jamb',      label: 'JAMB',          icon: <FontAwesome6 name="credit-card" size={ICON_SIZE} />,            screen: 'EducationPurchase',  gradient: ['#4E54C8', '#8F94FB'] },
-  { id: 'atc',       label: 'Airtime-Cash',  icon: <FontAwesome5 name="exchange-alt" size={ICON_SIZE} />,           screen: 'Airtime-Cash',       gradient: ['#11998E', '#38EF7D'] },
-  { id: 'tv',        label: 'TV Subs',       icon: <MaterialCommunityIcons name="television" size={ICON_SIZE} />,   screen: 'TVSubscription',     gradient: ['#F857A6', '#FF5858'] },
-  { id: 'cac',       label: 'CAC',           icon: <Ionicons name="business" size={ICON_SIZE} />,                   screen: 'CACHub',             gradient: ['#0d6e6e', '#14b8a6'] },
-  { id: 'nin',       label: 'NIN',           icon: <Ionicons name="card-outline" size={ICON_SIZE} />,               screen: 'NINScreen',          gradient: ['#A29BFE', '#6C5CE7'] },
-  { id: 'transport', label: 'Transport',     icon: <Ionicons name="bus-outline" size={ICON_SIZE} />,                screen: 'Transport',          gradient: ['#43E97B', '#38F9D7'] },
-  { id: 'more',      label: 'More',          icon: <Feather name="more-horizontal" size={ICON_SIZE} />,             screen: 'AllServices',        gradient: ['#5F72BD', '#9B23EA'] },
+  { id: 'betting',   label: 'Betting',        icon: <Ionicons name="football" size={ICON_SIZE} />,                    screen: 'Betting',            color: '#F97316', bg: ['#FFEDE0', '#FFD9C2'] },
+  { id: 'jamb',      label: 'JAMB',           icon: <Ionicons name="school" size={ICON_SIZE} />,                      screen: 'EducationPurchase',  color: '#2563EB', bg: ['#E3EEFF', '#CFE1FF'] },
+  { id: 'atc',       label: 'Airtime to Cash', icon: <FontAwesome5 name="exchange-alt" size={ICON_SIZE - 3} />,       screen: 'Airtime-Cash',       color: '#059669', bg: ['#DDF7EA', '#C4F0DB'] },
+  { id: 'tv',        label: 'TV Subs',        icon: <MaterialCommunityIcons name="television-classic" size={ICON_SIZE + 2} />, screen: 'TVSubscription', color: '#DB2777', bg: ['#FFE6F1', '#FFD0E5'] },
+  { id: 'cac',       label: 'CAC',            icon: <Ionicons name="business" size={ICON_SIZE} />,                    screen: 'CACHub',             color: '#0F766E', bg: ['#D9F5F1', '#BDEDE6'] },
+  { id: 'nin',       label: 'NIN',            icon: <Ionicons name="finger-print" size={ICON_SIZE} />,                screen: 'NINScreen',          color: '#6D4AE8', bg: ['#EAE4FF', '#D9CEFF'] },
+  { id: 'transport', label: 'Transport',      icon: <Ionicons name="bus" size={ICON_SIZE} />,                         screen: 'Transport',          color: '#16A34A', bg: ['#DEF7E5', '#C6F0D3'] },
+  { id: 'more',      label: 'More',           icon: <Feather name="more-horizontal" size={ICON_SIZE} />,              screen: 'AllServices',        color: '#4F46E5', bg: ['#E6E8FF', '#D3D6FF'] },
 ];
 
 const quickActions = [
-  { label: 'Airtime',     icon: 'call',          gradient: ['#667EEA', '#764BA2'], screen: 'Airtime' },
-  { label: 'Data',        icon: 'wifi',          gradient: ['#F093FB', '#F5576C'], screen: 'Data' },
-  { label: 'Electricity', icon: 'flash',         gradient: ['#4FACFE', '#00F2FE'], screen: 'ElectricityPurchase' },
-  { label: 'Invoice',     icon: 'document-text', gradient: ['#43E97B', '#38F9D7'], screen: 'Invoices' },
+  { label: 'Airtime',     icon: 'call',          color: '#6D3CF0', bg: ['#EDE7FF', '#DCD0FF'], screen: 'Airtime' },
+  { label: 'Data',        icon: 'wifi',          color: '#EC4899', bg: ['#FFE6F3', '#FFD0E8'], screen: 'Data' },
+  { label: 'Electricity', icon: 'flash',         color: '#2B8CF0', bg: ['#E0F0FF', '#C8E4FF'], screen: 'ElectricityPurchase' },
+  { label: 'Invoice',     icon: 'document-text-outline', color: '#16A34A', bg: ['#DDF7EA', '#C4F0DB'], screen: 'Invoices' },
 ];
 
 const ServiceCard = React.memo(({ service, onPress, themeColors }) => (
@@ -64,12 +64,12 @@ const ServiceCard = React.memo(({ service, onPress, themeColors }) => (
     accessibilityRole="button"
   >
     <LinearGradient
-      colors={service.gradient}
+      colors={service.bg}
       style={ss.iconCircle}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
     >
-      {React.cloneElement(service.icon, { color: '#FFFFFF' })}
+      {React.cloneElement(service.icon, { color: service.color })}
     </LinearGradient>
     <Text style={[ss.serviceLabel, { color: themeColors.heading }]} numberOfLines={2}>
       {service.label}
@@ -77,12 +77,12 @@ const ServiceCard = React.memo(({ service, onPress, themeColors }) => (
   </TouchableOpacity>
 ));
 
-const QuickActionItem = React.memo(({ action, onPress }) => (
+const QuickActionItem = React.memo(({ action, onPress, textColor }) => (
   <TouchableOpacity style={ss.qaItem} onPress={onPress} activeOpacity={0.75}>
-    <LinearGradient colors={action.gradient} style={ss.qaIcon} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
-      <Ionicons name={action.icon} size={17} color="#fff" />
+    <LinearGradient colors={action.bg} style={ss.qaIcon} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+      <Ionicons name={action.icon} size={24} color={action.color} />
     </LinearGradient>
-    <Text style={ss.qaText}>{action.label}</Text>
+    <Text style={[ss.qaText, { color: textColor }]}>{action.label}</Text>
   </TouchableOpacity>
 ));
 
@@ -162,11 +162,13 @@ export default function HomeScreen({ route }) {
     <SafeAreaView style={[ss.root, { backgroundColor: tc.background }]}>
       {/* ── Header gradient ── */}
       <LinearGradient
-        colors={isDarkMode ? ['#1a1a2e', '#16213e'] : ['#667EEA', '#764BA2']}
+        colors={isDarkMode ? ['#1a1a2e', '#16213e'] : ['#3023C9', '#7200E8']}
         style={ss.header}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
       >
+        <View pointerEvents="none" style={ss.glowA} />
+        <View pointerEvents="none" style={ss.glowB} />
         {/* Top bar */}
         <View style={ss.topBar}>
           <View>
@@ -174,7 +176,7 @@ export default function HomeScreen({ route }) {
             <Text style={ss.nameTxt}>{user?.firstName || wallet?.user?.firstName || 'Welcome'}</Text>
           </View>
           <TouchableOpacity onPress={() => navigation.navigate('Notifications')} style={ss.bellWrap}>
-            <Ionicons name="notifications-outline" size={24} color="#fff" />
+            <Ionicons name="notifications-outline" size={26} color="#fff" />
             {unreadCount > 0 && (
               <View style={ss.badge}>
                 <Text style={ss.badgeTxt}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
@@ -201,8 +203,8 @@ export default function HomeScreen({ route }) {
                   </TouchableOpacity>
                 </View>
                 <TouchableOpacity onPress={() => navigation.navigate('Orders')} style={ss.histBtn}>
-                  <Ionicons name="time-outline" size={14} color={isDarkMode ? 'rgba(255,255,255,0.8)' : '#667EEA'} />
-                  <Text style={[ss.histTxt, { color: isDarkMode ? 'rgba(255,255,255,0.8)' : '#667EEA' }]}>History</Text>
+                  <Ionicons name="time-outline" size={14} color={isDarkMode ? 'rgba(255,255,255,0.8)' : '#4B2BE0'} />
+                  <Text style={[ss.histTxt, { color: isDarkMode ? 'rgba(255,255,255,0.8)' : '#4B2BE0' }]}>History</Text>
                 </TouchableOpacity>
               </View>
 
@@ -211,17 +213,17 @@ export default function HomeScreen({ route }) {
 
               {/* Action buttons */}
               <View style={ss.actRow}>
-                <TouchableOpacity style={ss.actBtn} onPress={() => navigation.navigate('Wallet')} activeOpacity={0.8}>
-                  <LinearGradient colors={['#667EEA', '#764BA2']} style={ss.actGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
-                    <Ionicons name="add-circle-outline" size={18} color="#fff" />
+                <TouchableOpacity style={ss.actBtn} onPress={() => navigation.navigate('Wallet')} activeOpacity={0.85}>
+                  <LinearGradient colors={['#6B3DF5', '#3A1FC4']} style={ss.actGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+                    <Ionicons name="add-circle-outline" size={24} color="#fff" />
                     <Text style={ss.actTxt}>Top up</Text>
                   </LinearGradient>
                 </TouchableOpacity>
-                <TouchableOpacity style={ss.actBtn} onPress={() => navigation.navigate('VtuTransferScreen')} activeOpacity={0.8}>
-                  <LinearGradient colors={['#11998E', '#38EF7D']} style={ss.actGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
-                    <Ionicons name="arrow-up-circle-outline" size={18} color="#fff" />
-                    <Text style={ss.actTxt}>Transfer</Text>
-                  </LinearGradient>
+                <TouchableOpacity style={[ss.actBtn, ss.secBtn, isDarkMode && ss.secBtnDark]} onPress={() => navigation.navigate('VtuTransferScreen')} activeOpacity={0.85}>
+                  <View style={ss.actGrad}>
+                    <Ionicons name="swap-horizontal" size={22} color={isDarkMode ? '#fff' : '#3A1FC4'} />
+                    <Text style={[ss.secTxt, { color: isDarkMode ? '#fff' : '#1a1a2e' }]}>Transfer</Text>
+                  </View>
                 </TouchableOpacity>
               </View>
             </LinearGradient>
@@ -250,7 +252,7 @@ export default function HomeScreen({ route }) {
           </View>
           <View style={[ss.qaRow, { backgroundColor: tc.card }]}>
             {quickActions.map((a, i) => (
-              <QuickActionItem key={i} action={a} onPress={() => navigation.navigate(a.screen)} />
+              <QuickActionItem key={i} action={a} textColor={tc.heading} onPress={() => navigation.navigate(a.screen)} />
             ))}
           </View>
 
@@ -330,18 +332,21 @@ const ss = StyleSheet.create({
   root:     { flex: 1 },
   // ── Header ──
   header: {
+    overflow: 'hidden',
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 10 : 10,
-    paddingBottom: 24,
+    paddingBottom: 34,
   },
   topBar: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: CARD_PADDING, marginBottom: 20,
   },
-  greetTxt: { fontSize: 13, fontWeight: '500', color: 'rgba(255,255,255,0.8)', marginBottom: 3 },
-  nameTxt:  { fontSize: 22, fontWeight: '700', color: '#fff' },
+  greetTxt: { fontSize: 16, fontWeight: '400', color: 'rgba(255,255,255,0.85)', marginBottom: 2 },
+  nameTxt:  { fontSize: 30, fontWeight: '800', color: '#fff', letterSpacing: -0.3 },
+  glowA: { position: 'absolute', top: -60, right: -40, width: 240, height: 240, borderRadius: 120, backgroundColor: 'rgba(160,110,255,0.28)' },
+  glowB: { position: 'absolute', top: 40, left: -90, width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(80,90,255,0.22)' },
   bellWrap: {
-    width: 42, height: 42, borderRadius: 21,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    width: 50, height: 50, borderRadius: 25,
+    backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
     alignItems: 'center', justifyContent: 'center',
   },
   badge: {
@@ -353,25 +358,28 @@ const ss = StyleSheet.create({
   badgeTxt: { color: '#fff', fontSize: 9, fontWeight: '700' },
   // ── Wallet card ──
   cardWrap: { marginHorizontal: CARD_PADDING },
-  blur:     { borderRadius: 22, overflow: 'hidden' },
+  blur:     { borderRadius: 28, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' },
   cardGrad: {
-    borderRadius: 22, padding: 14,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.12, shadowRadius: 14, elevation: 8,
+    borderRadius: 28, padding: 20,
+    shadowColor: '#1a0a6b', shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.2, shadowRadius: 20, elevation: 10,
   },
   balRow:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 },
   balLeft:  { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  balLabel: { fontSize: 12, fontWeight: '600' },
+  balLabel: { fontSize: 16, fontWeight: '500' },
   eyeBtn:   { padding: 4 },
   histBtn:  { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 10 },
-  histTxt:  { fontWeight: '600', fontSize: 13 },
-  amount:   { fontSize: 26, fontWeight: '800', letterSpacing: 0.3, marginVertical: 8, textAlign: 'center' },
-  actRow:   { flexDirection: 'row', gap: 10, marginTop: 4 },
-  actBtn:   { flex: 1, borderRadius: 12, overflow: 'hidden' },
-  actGrad:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 8, gap: 5 },
-  actTxt:   { color: '#fff', fontWeight: '700', fontSize: 14 },
+  histTxt:  { fontWeight: '700', fontSize: 16 },
+  amount:   { fontSize: 38, fontWeight: '800', letterSpacing: -0.5, marginVertical: 14, textAlign: 'center' },
+  actRow:   { flexDirection: 'row', gap: 12, marginTop: 6 },
+  actBtn:   { flex: 1, borderRadius: 20, overflow: 'hidden' },
+  actGrad:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 15, gap: 8 },
+  actTxt:   { color: '#fff', fontWeight: '700', fontSize: 20 },
+  secBtn:   { backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1, borderColor: 'rgba(150,140,220,0.35)' },
+  secBtnDark: { backgroundColor: 'rgba(255,255,255,0.1)', borderColor: 'rgba(255,255,255,0.2)' },
+  secTxt:   { fontWeight: '600', fontSize: 18 },
   // ── Body ──
-  body:   { flex: 1, marginTop: -8, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden' },
+  body:   { flex: 1, marginTop: -16, borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: 'hidden' },
   scroll: { paddingHorizontal: CARD_PADDING, paddingTop: 18, paddingBottom: 100 },
   errBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
@@ -380,38 +388,36 @@ const ss = StyleSheet.create({
   errTxt: { flex: 1, fontSize: 13, fontWeight: '600', color: '#EF4444' },
   // ── Section headers ──
   secHead:  { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 2 },
-  secTitle: { fontSize: 18, fontWeight: '700' },
-  viewAll:  { fontSize: 13, fontWeight: '600', color: '#667EEA' },
+  secTitle: { fontSize: 22, fontWeight: '800' },
+  viewAll:  { fontSize: 15, fontWeight: '700', color: '#4B2BE0' },
   // ── Quick actions ──
   qaRow: {
     flexDirection: 'row', justifyContent: 'space-between',
-    borderRadius: 20, paddingVertical: 14, paddingHorizontal: 14,
+    borderRadius: 24, paddingVertical: 18, paddingHorizontal: 12,
     marginBottom: 4,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 2,
+    shadowColor: '#4B2BE0', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.07, shadowRadius: 12, elevation: 3,
   },
   qaItem: { alignItems: 'center', width: '23%' },
   qaIcon: {
-    width: 42, height: 42, borderRadius: 11,
-    justifyContent: 'center', alignItems: 'center', marginBottom: 6,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 3,
+    width: 56, height: 56, borderRadius: 18,
+    justifyContent: 'center', alignItems: 'center', marginBottom: 8,
   },
-  qaText: { fontSize: 11, fontWeight: '600', textAlign: 'center', color: '#1e293b' },
+  qaText: { fontSize: 13, fontWeight: '600', textAlign: 'center' },
   // ── Services grid ──
   gridWrap: {
-    borderRadius: 20, marginBottom: 4,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 2,
+    borderRadius: 24, marginBottom: 4,
+    shadowColor: '#4B2BE0', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.07, shadowRadius: 12, elevation: 3,
   },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 10, paddingVertical: 14 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 8, paddingTop: 18, paddingBottom: 6 },
   serviceCard: {
-    width: (width - CARD_PADDING * 2 - 20) / 4,
-    alignItems: 'center', marginBottom: 12,
+    width: (width - CARD_PADDING * 2 - 16) / 4,
+    alignItems: 'center', marginBottom: 16,
   },
   iconCircle: {
-    width: 36, height: 36, borderRadius: 9,
-    alignItems: 'center', justifyContent: 'center', marginBottom: 5,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 3,
+    width: 56, height: 56, borderRadius: 18,
+    alignItems: 'center', justifyContent: 'center', marginBottom: 8,
   },
-  serviceLabel: { fontSize: 10, fontWeight: '600', textAlign: 'center', lineHeight: 13 },
+  serviceLabel: { fontSize: 13, fontWeight: '600', textAlign: 'center', lineHeight: 17 },
   // ── Transactions ──
   txWrap: {
     borderRadius: 20, overflow: 'hidden', marginBottom: 16,

@@ -1209,15 +1209,15 @@ export default function BettingScreen({ navigation, route }) {
         onBackPress={() => navigation.goBack()}
         rightComponent={
           <TouchableOpacity
-            style={[styles.historyBtn, { borderColor: themeColors.border }]}
+            style={[styles.historyBtn, { borderColor: 'rgba(255,255,255,0.35)', backgroundColor: 'rgba(255,255,255,0.18)' }]}
             onPress={() => navigation.navigate('TransactionDetails')}
           >
             <Ionicons
               name="time-outline"
               size={15}
-              color={themeColors.primary}
+              color="#FFFFFF"
             />
-            <Text style={[styles.historyBtnText, { color: themeColors.primary }]}>
+            <Text style={[styles.historyBtnText, { color: '#FFFFFF' }]}>
               History
             </Text>
           </TouchableOpacity>

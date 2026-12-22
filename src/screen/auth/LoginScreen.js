@@ -379,30 +379,48 @@ export default function LoginScreen({ navigation }) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      {/* <ScrollView style={{  backgroundColor: theme.background }}> */}
+      <ScrollView
+        style={{ backgroundColor: theme.background }}
+        contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <AuthHeader title="Welcome Back" subtitle="Login to your account" />
         
-        <View style={{ padding: 24 }}>
+        <View style={{ padding: 24, paddingTop: 28 }}>
           {/* Phone Number Input */}
-          <TextInput
-            placeholder="Phone Number"
-            value={phone}
-            onChangeText={setPhone}
-            keyboardType="phone-pad"
-            style={inputStyle(theme)}
-            editable={!loading}
-          />
+          <Text style={{ fontSize: 14, fontWeight: '700', color: theme.heading, marginBottom: 8 }}>
+            Phone Number
+          </Text>
+          <View style={{ position: 'relative', justifyContent: 'center' }}>
+            <Ionicons
+              name="call-outline"
+              size={20}
+              color={theme.primary}
+              style={{ position: 'absolute', left: 16, top: 18, zIndex: 1 }}
+            />
+            <TextInput
+              placeholder="e.g. 08012345678"
+              placeholderTextColor={theme.placeholder}
+              value={phone}
+              onChangeText={setPhone}
+              keyboardType="phone-pad"
+              style={[inputStyle(theme), { paddingLeft: 48 }]}
+              editable={!loading}
+            />
+          </View>
 
-<View style={{marginVertical: 10}}><Text style={{fontSize: 17, color: theme.subtext}}>Enter Your Login PIN</Text></View>
+          <Text style={{ fontSize: 14, fontWeight: '700', color: theme.heading, marginTop: 6 }}>
+            Login PIN
+          </Text>
           {/* PIN Input Boxes */}
           <View
             style={{
               flexDirection: 'row',
               justifyContent: 'center',
-              marginTop: 10,
-              marginBottom: 16,
-              gap: 10
-   
+              marginTop: 12,
+              marginBottom: 20,
+              gap: 8
             }}
           >
             {pin.map((digit, i) => (
@@ -427,11 +445,14 @@ export default function LoginScreen({ navigation }) {
               flexDirection: 'row',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: 16,
+              marginBottom: 22,
+              padding: 14,
+              borderRadius: 16,
+              backgroundColor: isDark ? 'rgba(139,92,246,0.12)' : '#EEEAFE',
             }}
           >
             <View style={{ flex: 1 }}>
-              <Text style={{ color: theme.heading, fontWeight: '600' }}>
+              <Text style={{ color: theme.heading, fontWeight: '700' }}>
                 Require PIN on app open
               </Text>
               <Text style={{ color: theme.primary, fontSize: 12, fontWeight:'600' }}>
@@ -473,7 +494,9 @@ export default function LoginScreen({ navigation }) {
             <Text style={{ 
               textAlign: 'center', 
               color: theme.primary, 
-              marginVertical: 16 
+              fontWeight: '700',
+              fontSize: 15,
+              marginVertical: 18 
             }}>
               Forgot PIN?
             </Text>
@@ -492,7 +515,7 @@ export default function LoginScreen({ navigation }) {
             </Text>
           </TouchableOpacity>
         </View>
-      {/* </ScrollView> */}
+      </ScrollView>
 
       {/* ==============================
           Forgot PIN Modal
@@ -508,7 +531,7 @@ export default function LoginScreen({ navigation }) {
         >
           <View style={{ 
             backgroundColor: theme.card, 
-            borderRadius: 16, 
+            borderRadius: 28, 
             padding: 24,
             maxHeight: '80%'
           }}>

@@ -2,8 +2,8 @@
 
 export const colors = {
   light: {
-    primary: '#5403f5',
-    background: '#f6f6f8',
+    primary: '#4B2BE0',
+    background: '#F6F4FF',
     buttonBackground: 'rgba(84, 3, 245, 0.1)',
     card: '#FFFFFF',
     heading: '#000000',
@@ -11,8 +11,8 @@ export const colors = {
     subtext: '#999999',
     destructive: '#FF3B30',
     error: '#EF4444',                // Modern error red (new design)
-    button: '#5403f5',
-    border: '#E5E5EA',
+    button: '#4B2BE0',
+    border: '#E6E2F8',
     processing: '#F9FC77',
     success: '#10B981',              // Updated to match new design
     warning: '#FF9500',
@@ -20,8 +20,8 @@ export const colors = {
     neutral: 'rgba(84, 3, 245, 0.08)',
 
     // New gradient pair (HomeScreen & AirtimeScreen header/buttons)
-    gradientStart: '#667EEA',        // Periwinkle blue
-    gradientEnd: '#764BA2',          // Purple
+    gradientStart: '#3023C9',        // Deep indigo
+    gradientEnd: '#7200E8',          // Violet
 
     // Additional UI elements
     divider: '#E5E5EA',

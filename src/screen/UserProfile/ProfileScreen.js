@@ -4,12 +4,13 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  SafeAreaView,
   TouchableOpacity,
   Image,
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThem } from 'constants/useTheme';
 import { colors } from 'constants/colors';
 import { StatusBarComponent } from 'component/StatusBar';
@@ -93,6 +94,7 @@ const SectionHeader = ({ title, themeColors }) => (
 export default function ProfileScreen({ navigation }) {
   const isDarkMode = useThem();
   const themeColors = isDarkMode ? colors.dark : colors.light;
+  const insets = useSafeAreaInsets();
 
   
   // ✅ Use wallet context directly
@@ -167,7 +169,7 @@ export default function ProfileScreen({ navigation }) {
   // ========================================
   
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
+    <View style={[styles.container, { backgroundColor: themeColors.background }]}>
       <StatusBarComponent />
       
       <ScrollView 
@@ -176,7 +178,14 @@ export default function ProfileScreen({ navigation }) {
         showsVerticalScrollIndicator={false}
       >
         {/* Profile Header */}
-        <View style={[styles.headerCard, { backgroundColor: themeColors.card }]}>
+        <LinearGradient
+          colors={isDarkMode ? ['#1a1a2e', '#16213e'] : ['#3023C9', '#7200E8']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.headerCard, { paddingTop: insets.top + 20 }]}
+        >
+          <View pointerEvents="none" style={styles.glowA} />
+          <View pointerEvents="none" style={styles.glowB} />
           {/* Avatar & Name */}
           <View style={styles.headerTop}>
             <View style={styles.avatarContainer}>
@@ -186,7 +195,7 @@ export default function ProfileScreen({ navigation }) {
                   style={styles.avatar}
                 />
               ) : (
-                <View style={[styles.avatarPlaceholder, { backgroundColor: themeColors.primary }]}>
+                <View style={[styles.avatarPlaceholder, { backgroundColor: 'rgba(255,255,255,0.22)' }]}>
                   <Text style={styles.avatarText}>
                   {/* {user ? user.firstName : ''} */}
                     {user?.firstName?.charAt(0)?.toUpperCase() || 'E'}
@@ -194,7 +203,7 @@ export default function ProfileScreen({ navigation }) {
                 </View>
               )}
               <TouchableOpacity 
-                style={[styles.editAvatarButton, { backgroundColor: themeColors.primary }]}
+                style={[styles.editAvatarButton, { backgroundColor: '#7200E8' }]}
                 onPress={() => navigation.navigate('EditProfile')}
               >
                 <Ionicons name="camera" size={16} color="#FFFFFF" />
@@ -202,15 +211,15 @@ export default function ProfileScreen({ navigation }) {
             </View>
             
             <View style={styles.headerInfo}>
-              <Text style={[styles.userName, { color: themeColors.heading }]}>
+              <Text style={[styles.userName, { color: '#FFFFFF' }]}>
                 {user?.firstName || 'Emmanuel'}
               </Text>
-              <Text style={[styles.userEmail, { color: themeColors.subheading }]}>
+              <Text style={[styles.userEmail, { color: 'rgba(255,255,255,0.8)' }]}>
                 {user?.email || 'user@email.com'}
               </Text>
               <TouchableOpacity
                 style={[styles.verificationBadge, {
-                  backgroundColor: user?.isNINVerified ? '#4CAF5020' : `${themeColors.primary}20`
+                  backgroundColor: user?.isNINVerified ? '#E6F7EC' : 'rgba(255,255,255,0.92)'
                 }]}
                 onPress={() => !user?.isNINVerified && navigation.navigate('VerifyNIN')}
                 disabled={!!user?.isNINVerified}
@@ -218,11 +227,11 @@ export default function ProfileScreen({ navigation }) {
                 <Ionicons
                   name={user?.isNINVerified ? "shield-checkmark" : "shield-outline"}
                   size={14}
-                  color={user?.isNINVerified ? '#4CAF50' : themeColors.primary}
+                  color={user?.isNINVerified ? '#2E7D32' : '#4B2BE0'}
                 />
                 <Text style={[
                   styles.verificationText,
-                  { color: user?.isNINVerified ? '#4CAF50' : themeColors.primary }
+                  { color: user?.isNINVerified ? '#2E7D32' : '#4B2BE0' }
                 ]}>
                   {user?.isNINVerified ? 'NIN Verified' : 'Verify NIN'}
                 </Text>
@@ -231,9 +240,9 @@ export default function ProfileScreen({ navigation }) {
           </View>
 
           {/* Wallet Balance */}
-          <View style={[styles.balanceCard, { backgroundColor: themeColors.primary }]}>
+          <View style={styles.balanceCard}>
             <View style={styles.balanceHeader}>
-              <Text style={[styles.balanceLabel, { color: themeColors.background }]}>
+              <Text style={styles.balanceLabel}>
                 Wallet Balance
               </Text>
               <TouchableOpacity 
@@ -243,25 +252,25 @@ export default function ProfileScreen({ navigation }) {
                 <Ionicons 
                   name={balanceVisible ? "eye-outline" : "eye-off-outline"} 
                   size={20} 
-                  color={themeColors.background} 
+                  color="#4B2BE0" 
                 />
               </TouchableOpacity>
             </View>
-            <Text style={[styles.balanceAmount, { color: themeColors.card }]}>
+            <Text style={styles.balanceAmount}>
               {balanceVisible 
                 ? formatCurrency(wallet?.user?.walletBalance || 0, 'NGN')
                 : '₦ ••••••'
               }
             </Text>
             <TouchableOpacity 
-              style={[styles.fundWalletButton, { backgroundColor: themeColors.card }]}
+              style={styles.fundWalletButton}
               onPress={() => navigation.navigate('FundWallet')}
             >
-              <Ionicons name="add-circle-outline" size={18} color={themeColors.primary} />
-              <Text style={[styles.fundWalletText, {color: themeColors.primary}]}>Fund Wallet</Text>
+              <Ionicons name="add-circle-outline" size={20} color="#FFFFFF" />
+              <Text style={styles.fundWalletText}>Fund Wallet</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </LinearGradient>
 
         {/* Quick Stats */}
         <View style={styles.statsContainer}>
@@ -434,7 +443,7 @@ export default function ProfileScreen({ navigation }) {
           Version 1.0.0
         </Text>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -455,16 +464,16 @@ const styles = StyleSheet.create({
   // HEADER CARD
   // ========================================
   headerCard: {
-    marginVertical: 30,
-    padding: 20,
-    borderRadius: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
-    width: "100%",
+    marginBottom: 20,
+    paddingHorizontal: 20,
+    paddingBottom: 24,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    overflow: 'hidden',
+    width: '100%',
   },
+  glowA: { position: 'absolute', top: -70, right: -50, width: 240, height: 240, borderRadius: 120, backgroundColor: 'rgba(160,110,255,0.28)' },
+  glowB: { position: 'absolute', bottom: -90, left: -80, width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(80,90,255,0.22)' },
   headerTop: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -475,16 +484,20 @@ const styles = StyleSheet.create({
     marginRight: 16,
   },
   avatar: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    borderWidth: 3,
+    borderColor: 'rgba(255,255,255,0.5)',
   },
   avatarPlaceholder: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 3,
+    borderColor: 'rgba(255,255,255,0.5)',
   },
   avatarText: {
     fontSize: 28,
@@ -507,8 +520,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   userName: {
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: 24,
+    fontWeight: '800',
     marginBottom: 4,
   },
   userEmail: {
@@ -533,9 +546,15 @@ const styles = StyleSheet.create({
   // WALLET BALANCE CARD
   // ========================================
   balanceCard: {
-    padding: 16,
-    borderRadius: 18,
+    padding: 18,
+    borderRadius: 24,
     marginTop: 12,
+    backgroundColor: 'rgba(255,255,255,0.95)',
+    shadowColor: '#1a0a6b',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.2,
+    shadowRadius: 16,
+    elevation: 8,
   },
   balanceHeader: {
     flexDirection: 'row',
@@ -544,27 +563,30 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   balanceLabel: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '500',
+    color: '#5B5870',
   },
   balanceAmount: {
-    fontSize: 28,
-    fontWeight: '700',
-    marginBottom: 12,
-    letterSpacing: 0.5,
+    fontSize: 32,
+    fontWeight: '800',
+    marginBottom: 14,
+    letterSpacing: -0.5,
+    color: '#1a1a2e',
   },
   fundWalletButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
-    borderRadius: 8,
-    gap: 6,
+    paddingVertical: 14,
+    borderRadius: 16,
+    gap: 8,
+    backgroundColor: '#4B2BE0',
   },
   fundWalletText: {
     color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
   },
 
   // ========================================
@@ -579,13 +601,13 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1,
     padding: 16,
-    borderRadius: 12,
+    borderRadius: 20,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowColor: '#4B2BE0',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.07,
+    shadowRadius: 12,
+    elevation: 3,
   },
   statValue: {
     fontSize: 18,
@@ -622,13 +644,13 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 16,
     marginHorizontal: 16,
-    marginBottom: 8,
-    borderRadius: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 1,
+    marginBottom: 10,
+    borderRadius: 20,
+    shadowColor: '#4B2BE0',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    elevation: 2,
   },
   menuItemLeft: {
     flexDirection: 'row',
@@ -636,9 +658,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   iconContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
+    width: 46,
+    height: 46,
+    borderRadius: 15,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 14,
@@ -647,8 +669,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   menuItemTitle: {
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
     marginBottom: 2,
   },
   menuItemSubtitle: {

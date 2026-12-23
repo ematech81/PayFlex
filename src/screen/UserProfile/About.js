@@ -31,6 +31,18 @@ const LINKS = [
     url: 'https://payflex-privacy.netlify.app/privacy.html',
     iconColor: '#4CAF50',
   },
+  {
+    icon: 'return-down-back-outline',
+    label: 'Refund Policy',
+    url: 'https://payflex-privacy.netlify.app/refund.html',
+    iconColor: '#FF9800',
+  },
+  {
+    icon: 'trash-outline',
+    label: 'Account Deletion',
+    url: 'https://payflex-privacy.netlify.app/delete-account.html',
+    iconColor: '#F44336',
+  },
 ];
 
 function LinkRow({ item, themeColors }) {

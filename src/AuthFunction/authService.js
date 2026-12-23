@@ -97,6 +97,8 @@ const handleResponse = async (response) => {
       message: data.message || `Request failed with status ${response.status}`,
       errors: data.errors || null,
       statusCode: response.status,
+      code: data.code,
+      balance: data.balance,
     };
   }
 
@@ -205,6 +207,7 @@ export const AuthService = {
         email: data.email.trim().toLowerCase(),
         phone: toE164(data.phone), // Convert to E.164 format
         password: data.password,
+        acceptedTerms: data.acceptedTerms === true,
       };
 
       const response = await fetchWithTimeout(`${BASE_URL}/register`, {
@@ -758,7 +761,7 @@ export const verifyMyNIN = async (nin) => {
   }
 };
 
-export const deleteAccount = async (pin) => {
+export const deleteAccount = async (pin, acknowledgeBalance = false) => {
   try {
     const token = await AsyncStorage.getItem(STORAGE_KEYS.TOKEN);
     if (!token) throw new Error('Authentication required');
@@ -769,7 +772,7 @@ export const deleteAccount = async (pin) => {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ pin }),
+      body: JSON.stringify({ pin, acknowledgeBalance }),
     });
 
     return await handleResponse(response);

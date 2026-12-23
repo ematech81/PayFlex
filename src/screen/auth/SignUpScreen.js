@@ -1,6 +1,6 @@
 // src/screens/SignUpScreen.js
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Alert, ActivityIndicator, StatusBar, TouchableWithoutFeedback, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Alert, Linking, ActivityIndicator, StatusBar, TouchableWithoutFeedback, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useThem } from 'constants/useTheme';
 import { colors } from 'constants/colors';
 import { AuthService } from 'AuthFunction/authService';
@@ -26,6 +26,7 @@ export default function SignUpScreen({ navigation }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [accepted, setAccepted] = useState(false);
 
   
  
@@ -41,7 +42,7 @@ const handleSubmit = async () => {
 
   try {
     // Call AuthService.register (it handles validation, timeout, and errors internally)
-    const response = await AuthService.register(form);
+    const response = await AuthService.register({ ...form, acceptedTerms: accepted });
 
     // Handle unsuccessful registration
     if (!response.success) {
@@ -186,10 +187,35 @@ return (
         </Text>
       ) : null}
 
+      {/* Consent */}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginVertical: 12 }}>
+        <TouchableOpacity
+          onPress={() => setAccepted(!accepted)}
+          disabled={loading}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: accepted }}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        >
+          <Ionicons
+            name={accepted ? 'checkbox' : 'square-outline'}
+            size={24}
+            color={accepted ? theme.primary : theme.subtext}
+          />
+        </TouchableOpacity>
+        <Text style={{ flex: 1, marginLeft: 10, color: theme.subheading, fontSize: 13, lineHeight: 19 }}>
+          I agree to the{' '}
+          <Text style={{ color: theme.primary, fontWeight: '700' }} onPress={() => Linking.openURL('https://payflex-privacy.netlify.app/terms.html')}>Terms of Service</Text>
+          {', '}
+          <Text style={{ color: theme.primary, fontWeight: '700' }} onPress={() => Linking.openURL('https://payflex-privacy.netlify.app/privacy.html')}>Privacy Policy</Text>
+          {' and '}
+          <Text style={{ color: theme.primary, fontWeight: '700' }} onPress={() => Linking.openURL('https://payflex-privacy.netlify.app/refund.html')}>Refund Policy</Text>.
+        </Text>
+      </View>
+
       <TouchableOpacity
-        style={[btnStyle(theme), loading && { opacity: 0.7 }]}
+        style={[btnStyle(theme), (loading || !accepted) && { opacity: 0.5 }]}
         onPress={handleSubmit}
-        disabled={loading}
+        disabled={loading || !accepted}
       >
         {loading ? (
           <ActivityIndicator color={theme.card} />

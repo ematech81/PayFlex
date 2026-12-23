@@ -18,9 +18,10 @@ import { useWallet } from 'context/WalletContext';
 import { deleteAccount } from 'AuthFunction/authService';
 
 const CONSEQUENCES = [
-  'Your wallet balance will be permanently lost',
-  'All transaction history will be deleted',
+  'Your name, phone, email, PINs and saved details will be erased',
+  'Any money left in your wallet will be lost',
   'Your referral code and earnings will be forfeited',
+  'Payment records the law requires us to keep are retained without your identity',
   'This action cannot be undone',
 ];
 
@@ -52,18 +53,29 @@ export default function DeleteAccountScreen({ navigation }) {
         {
           text: 'Delete my account',
           style: 'destructive',
-          onPress: performDelete,
+          onPress: () => performDelete(false),
         },
       ]
     );
   };
 
-  const performDelete = async () => {
+  const performDelete = async (acknowledgeBalance = false) => {
     try {
       setLoading(true);
-      const result = await deleteAccount(pin);
+      const result = await deleteAccount(pin, acknowledgeBalance);
       if (!result.success) {
-        Alert.alert('Error', result.message || 'Failed to delete account');
+        if (result.code === 'BALANCE_REMAINING') {
+          Alert.alert(
+            'Wallet balance remaining',
+            `${result.message}\n\nWe cannot pay wallet money out, so it would be lost.`,
+            [
+              { text: 'Keep my account', style: 'cancel' },
+              { text: 'Delete and lose balance', style: 'destructive', onPress: () => performDelete(true) },
+            ]
+          );
+          return;
+        }
+        Alert.alert('Cannot delete yet', result.message || 'Failed to delete account');
         return;
       }
       await logout();

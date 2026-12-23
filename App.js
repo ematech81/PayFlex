@@ -187,19 +187,19 @@ function BottomTabs() {
           } else if (route.name === 'Invoices') {
             iconName = focused ? 'document-text' : 'document-text-outline';
           }
-          return <Ionicons name={iconName} size={24} color={color} />;
+          return (
+            <View style={{
+              paddingHorizontal: 18, paddingVertical: 4, borderRadius: 16,
+              backgroundColor: focused ? (isDarkMode ? 'rgba(139,92,246,0.18)' : '#EDE7FF') : 'transparent',
+            }}>
+              <Ionicons name={iconName} size={22} color={color} />
+            </View>
+          );
         },
         tabBarActiveTintColor: isDarkMode ? '#B79CFF' : '#4B2BE0',
         tabBarInactiveTintColor: isDarkMode ? '#8C97A6' : '#7B7A8E',
-        tabBarActiveBackgroundColor: isDarkMode ? 'rgba(139,92,246,0.18)' : '#EDE7FF',
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600', marginBottom: 2 },
-        tabBarItemStyle: {
-          borderRadius: 18,
-          marginHorizontal: 3,
-          marginTop: 8,
-          marginBottom: 4,
-          paddingVertical: 4,
-        },
+        tabBarLabelStyle: { fontSize: 10.5, fontWeight: '600', marginBottom: 2 },
+        tabBarItemStyle: { marginTop: 8, marginBottom: 4 },
         tabBarStyle: {
           height: tabBarHeight + insets.bottom,
           paddingBottom: insets.bottom > 0 ? insets.bottom : 5,

@@ -242,10 +242,15 @@ export function useServicePayment({
 
       // Fire success notification
       const amt = currentPaymentData?.amount || currentPaymentData?.price;
+      // HTTP 202 { pending: true }: the provider hasn't confirmed yet. Don't claim
+      // success — the wallet is auto-refunded if it fails (see Transaction History).
+      const isPending = !!(result?.pending || result?.data?.pending);
       addNotification({
-        type: 'success',
-        title: `${serviceName} Successful`,
-        body: amt
+        type: isPending ? 'info' : 'success',
+        title: isPending ? `${serviceName} Processing` : `${serviceName} Successful`,
+        body: isPending
+          ? `Your ${serviceName.toLowerCase()} purchase is being processed. You will be notified, and refunded automatically if it fails.`
+          : amt
           ? `Your ${serviceName.toLowerCase()} purchase of ${typeof amt === 'number' ? '₦' + amt.toLocaleString() : amt} was successful.`
           : `Your ${serviceName.toLowerCase()} purchase was successful.`,
         reference: result?.reference || result?.data?.reference || null,

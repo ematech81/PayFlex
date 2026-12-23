@@ -1,4 +1,5 @@
 // screens/TransactionDetailsScreen.js
+import { Ionicons } from '@expo/vector-icons';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -109,7 +110,10 @@ export default function TransactionDetailsScreen({ navigation, route }) {
       case 'failed':
         return themeColors.destructive;
       case 'pending':
+      case 'processing':
         return '#FFC107';
+      case 'refunded':
+        return '#2196F3';
       default:
         return themeColors.subtext;
     }
@@ -437,6 +441,32 @@ const renderServiceDetails = (txn, colors) => {
             </>
           )}
         </View>
+
+        {/* Plain-language outcome so users always know where their money is */}
+        {(() => {
+          const st = transaction.status?.toLowerCase();
+          const note =
+            st === 'pending' || st === 'processing'
+              ? { color: '#FFC107', icon: 'time-outline', title: 'Processing',
+                  text: 'Your purchase is still being confirmed by the provider. Your wallet is refunded automatically if it fails. Please do not pay again.' }
+            : st === 'refunded'
+              ? { color: '#2196F3', icon: 'return-down-back-outline', title: 'Refunded',
+                  text: 'This purchase did not go through and the amount has been returned to your wallet.' }
+            : st === 'failed'
+              ? { color: themeColors.destructive, icon: 'close-circle-outline', title: 'Failed',
+                  text: 'This purchase did not go through. If you were charged, the amount is returned to your wallet automatically. Check your balance, and tap Report Issue if it is missing.' }
+              : null;
+          if (!note) return null;
+          return (
+            <View style={{ flexDirection: 'row', backgroundColor: `${note.color}18`, borderRadius: 14, padding: 14, marginHorizontal: 0, marginBottom: 12, gap: 10 }}>
+              <Ionicons name={note.icon} size={22} color={note.color} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontWeight: '700', color: themeColors.heading, marginBottom: 2 }}>{note.title}</Text>
+                <Text style={{ color: themeColors.subheading, fontSize: 13, lineHeight: 19 }}>{note.text}</Text>
+              </View>
+            </View>
+          );
+        })()}
 
         {/* Failure Reason (if failed) */}
         {transaction.status === 'failed' && transaction.failureReason && (

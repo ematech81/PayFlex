@@ -32,6 +32,7 @@ import { useWallet } from 'context/WalletContext';
 import { useNotifications } from 'context/NotificationContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AddWalletFund from 'component/AddWalletFund';
+import { useFeatureFlags } from 'utility/featureFlags';
 
 const { width } = Dimensions.get('window');
 const CARD_PADDING = 16;
@@ -89,6 +90,7 @@ const QuickActionItem = React.memo(({ action, onPress, textColor }) => (
 export default function HomeScreen({ route }) {
   const navigation  = useNavigation();
   const isDarkMode  = useThem();
+  const features    = useFeatureFlags();
   const tc          = isDarkMode ? colors.dark : colors.light;
   const { wallet, refreshWallet, transactions, fetchTransactions } = useWallet();
   const { unreadCount } = useNotifications();
@@ -219,12 +221,14 @@ export default function HomeScreen({ route }) {
                     <Text style={ss.actTxt}>Top up</Text>
                   </LinearGradient>
                 </TouchableOpacity>
-                <TouchableOpacity style={[ss.actBtn, ss.secBtn, isDarkMode && ss.secBtnDark]} onPress={() => navigation.navigate('VtuTransferScreen')} activeOpacity={0.85}>
-                  <View style={ss.actGrad}>
-                    <Ionicons name="swap-horizontal" size={22} color={isDarkMode ? '#fff' : '#3A1FC4'} />
-                    <Text style={[ss.secTxt, { color: isDarkMode ? '#fff' : '#1a1a2e' }]}>Transfer</Text>
-                  </View>
-                </TouchableOpacity>
+                {features.transfers && (
+                  <TouchableOpacity style={[ss.actBtn, ss.secBtn, isDarkMode && ss.secBtnDark]} onPress={() => navigation.navigate('VtuTransferScreen')} activeOpacity={0.85}>
+                    <View style={ss.actGrad}>
+                      <Ionicons name="swap-horizontal" size={22} color={isDarkMode ? '#fff' : '#3A1FC4'} />
+                      <Text style={[ss.secTxt, { color: isDarkMode ? '#fff' : '#1a1a2e' }]}>Transfer</Text>
+                    </View>
+                  </TouchableOpacity>
+                )}
               </View>
             </LinearGradient>
           </BlurView>

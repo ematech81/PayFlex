@@ -16,6 +16,9 @@ import { useThem } from 'constants/useTheme';
 import { colors } from 'constants/colors';
 import { StatusBarComponent } from 'component/StatusBar';
 import { formatCurrency } from 'CONSTANT/formatCurrency';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { GeneralApiIPAddress } from 'utility/apiIPAdress';
+import { STORAGE_KEYS } from 'utility/storageKeys';
 
 const ISSUE_TYPES = [
   { key: 'not_delivered',   label: 'Service not delivered',     icon: 'alert-circle-outline' },
@@ -38,6 +41,8 @@ export default function IssueReportScreen({ navigation, route }) {
   const [selectedType, setSelectedType] = useState(null);
   const [description, setDescription] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [ticketId, setTicketId] = useState(null);
 
   const handleSubmit = async () => {
     if (!selectedType) {
@@ -58,15 +63,42 @@ export default function IssueReportScreen({ navigation, route }) {
 
     const mailUrl = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
 
+    // 1) Save the report on our server (support sees it even if no mail app exists).
+    setSending(true);
+    try {
+      const token = await AsyncStorage.getItem(STORAGE_KEYS.TOKEN);
+      const res = await fetch(`${GeneralApiIPAddress}/support/report`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ reference: reference || undefined, issueType: selectedType, description }),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.success) {
+        setTicketId(json.data?.ticketId || null);
+        setSubmitted(true);
+        return;
+      }
+      if (res.status === 429 || res.status === 404) {
+        Alert.alert('Report not sent', json?.message || 'Please try again later.');
+        return;
+      }
+    } catch {
+      // network problem — fall through to email
+    } finally {
+      setSending(false);
+    }
+
+    // 2) Fallback: open the user's mail app so the report still reaches support.
     try {
       const supported = await Linking.canOpenURL(mailUrl);
       if (supported) {
         await Linking.openURL(mailUrl);
+        setSubmitted(true);
+      } else {
+        Alert.alert('Could not send', `Please email ${SUPPORT_EMAIL} with your transaction reference.`);
       }
-      // Show submitted state regardless — email app may silently fail on some devices
-      setSubmitted(true);
     } catch {
-      setSubmitted(true);
+      Alert.alert('Could not send', `Please email ${SUPPORT_EMAIL} with your transaction reference.`);
     }
   };
 
@@ -91,7 +123,7 @@ export default function IssueReportScreen({ navigation, route }) {
             Your issue has been reported to our support team. We typically respond within 24 hours.
           </Text>
           <Text style={[styles.successRef, { color: themeColors.subtext }]}>
-            Reference: {reference || 'N/A'}
+            {ticketId ? `Ticket: ${ticketId}\n` : ''}Reference: {reference || 'N/A'}
           </Text>
           <TouchableOpacity
             style={[styles.doneBtn, { backgroundColor: themeColors.primary }]}
@@ -176,11 +208,11 @@ export default function IssueReportScreen({ navigation, route }) {
         <TouchableOpacity
           style={[styles.submitBtn, { backgroundColor: themeColors.primary, opacity: selectedType ? 1 : 0.5 }]}
           onPress={handleSubmit}
-          disabled={!selectedType}
+          disabled={!selectedType || sending}
           activeOpacity={0.85}
         >
           <Ionicons name="send-outline" size={18} color="#FFF" />
-          <Text style={styles.submitBtnText}>Submit Report</Text>
+          <Text style={styles.submitBtnText}>{sending ? 'Sending…' : 'Submit Report'}</Text>
         </TouchableOpacity>
 
         <Text style={[styles.footNote, { color: themeColors.subtext }]}>

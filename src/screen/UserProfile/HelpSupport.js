@@ -121,6 +121,16 @@ export default function HelpSupport({ navigation }) {
               {!!c.value && <Text style={[styles.contactValue, { color: themeColors.subheading }]}>{c.value}</Text>}
             </TouchableOpacity>
           ))}
+          <TouchableOpacity
+            style={[styles.contactCard, { backgroundColor: themeColors.card }]}
+            onPress={() => navigation.navigate('IssueReport', {})}
+            activeOpacity={0.8}
+          >
+            <View style={[styles.contactIcon, { backgroundColor: `${themeColors.primary}15` }]}>
+              <Ionicons name="flag-outline" size={22} color={themeColors.primary} />
+            </View>
+            <Text style={[styles.contactLabel, { color: themeColors.heading }]}>Report a Problem</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Hours */}

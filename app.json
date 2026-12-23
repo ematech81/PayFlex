@@ -36,7 +36,12 @@
         "android.permission.READ_MEDIA_IMAGES"
       ],
       "blockedPermissions": [
-        "com.google.android.gms.permission.AD_ID"
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "package": "com.ematech81.payflex"
     },
@@ -62,7 +67,8 @@
           "savePhotosPermission": "Allow PayFlex to save verification slips."
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-font"
     ],
     "updates": {
       "url": "https://u.expo.dev/530d4f55-26c5-410f-802b-85f9a0cbc7f5"

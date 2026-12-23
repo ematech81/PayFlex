@@ -229,7 +229,7 @@ export default function DataPurchaseScreen({ navigation, route }) {
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
-      <StatusBarComponent />
+      <StatusBarComponent light />
 
       {/* Header */}
       <ServiceHeader

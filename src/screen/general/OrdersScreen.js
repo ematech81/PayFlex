@@ -293,7 +293,7 @@ const loadTransactions = async (page = 1) => {
   // ========================================
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
-      <StatusBarComponent />
+      <StatusBarComponent light />
       {/* Header */}
       <ServiceHeader
         title="Transaction History"

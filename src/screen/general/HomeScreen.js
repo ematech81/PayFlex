@@ -11,6 +11,7 @@ import {
   ScrollView,
   RefreshControl,
 } from 'react-native';
+import { StatusBarComponent } from 'component/StatusBar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import {
@@ -162,6 +163,7 @@ export default function HomeScreen({ route }) {
 
   return (
     <SafeAreaView style={[ss.root, { backgroundColor: tc.background }]}>
+      <StatusBarComponent light />
       {/* ── Header gradient ── */}
       <LinearGradient
         colors={isDarkMode ? ['#1a1a2e', '#16213e'] : ['#3023C9', '#7200E8']}

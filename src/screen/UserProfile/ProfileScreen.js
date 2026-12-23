@@ -170,7 +170,7 @@ export default function ProfileScreen({ navigation }) {
   
   return (
     <View style={[styles.container, { backgroundColor: themeColors.background }]}>
-      <StatusBarComponent />
+      <StatusBarComponent light />
       
       <ScrollView 
         style={styles.scrollView}

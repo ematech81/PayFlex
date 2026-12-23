@@ -133,7 +133,7 @@ export default function WalletsScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: isDarkMode ? '#0f0f1a' : '#F6F4FF' }]}>
-      <StatusBarComponent />
+      <StatusBarComponent light />
 
       <LinearGradient
         colors={isDarkMode ? ['#1a1a2e', '#16213e'] : ['#3023C9', '#7200E8']}

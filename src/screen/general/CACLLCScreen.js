@@ -86,8 +86,7 @@ const PickerModal = React.memo(({ visible, title, options, value, onSelect, onCl
 
 const LlcImageUpload = React.memo(({ label, required, value, onPick, tc }) => {
   const pick = async () => {
-    const p = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (p.status !== 'granted') { Alert.alert('Permission needed', 'Allow photo library access.'); return; }
+    // No permission prompt needed: the system photo picker only exposes the photo the user chooses.
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, quality: 0.8, base64: true, allowsEditing: false });
     if (r.canceled) return;
     const a  = r.assets[0];

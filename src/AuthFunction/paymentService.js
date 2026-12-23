@@ -3,6 +3,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PaymentApiIPAddress, GeneralApiIPAddress } from 'utility/apiIPAdress';
 import { STORAGE_KEYS } from 'utility/storageKeys';
+import { getIdempotencyKey, releaseIdempotencyKey } from 'utility/idempotency';
 
 // ---------- Configuration ----------
 const BASE_URL     = PaymentApiIPAddress;   // /api/payments  (legacy VTPass routes)
@@ -34,31 +35,6 @@ const fetchWithTimeout = async (url, options = {}, timeout = REQUEST_TIMEOUT) =>
   }
 };
 
-
-// ---------- Idempotency (prevents double-charging on retries) ----------
-// One key per purchase. If the SAME request is retried after a network error or
-// timeout (we never learned the outcome) the same key is reused, so the server
-// replays the original result instead of charging again. Once the server has
-// answered (success OR a definite error) the key is dropped, so a deliberate
-// repeat purchase gets a fresh key.
-const IDEMPOTENCY_TTL_MS = 10 * 60 * 1000;
-const _idemKeys = new Map(); // fingerprint -> { key, at }
-
-const _randomKey = () =>
-  `pf-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}${Math.random().toString(36).slice(2, 12)}`;
-
-const _fingerprint = (path, body) => `${path}|${JSON.stringify(body)}`;
-
-const getIdempotencyKey = (path, body) => {
-  const fp = _fingerprint(path, body);
-  const hit = _idemKeys.get(fp);
-  if (hit && Date.now() - hit.at < IDEMPOTENCY_TTL_MS) return hit.key;
-  const key = _randomKey();
-  _idemKeys.set(fp, { key, at: Date.now() });
-  return key;
-};
-
-const releaseIdempotencyKey = (path, body) => _idemKeys.delete(_fingerprint(path, body));
 
 // Run a POST; keep the key only when the outcome is unknown (no HTTP answer).
 const postWithIdempotency = async (url, path, body, token, timeout) => {

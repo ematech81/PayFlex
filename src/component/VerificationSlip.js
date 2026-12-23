@@ -7,10 +7,8 @@ import {
   Image,
   TouchableOpacity,
   Alert,
-  Platform,
   Linking,
   ScrollView,
-  PermissionsAndroid,
 
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,7 +17,6 @@ import { colors } from 'constants/colors';
 import ViewShot from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system';
-import * as MediaLibrary from 'expo-media-library';
 import * as Print from 'expo-print';
 
 /**
@@ -210,42 +207,19 @@ export default function VerificationSlip({
     }
   };
 
-  // FIXED: Save as Image with proper permissions
+  // Save as image: capture the slip and open the system share sheet, where the user
+  // picks "Save to Photos / Files". No storage or gallery permission is needed.
   const handleSaveAsImage = async () => {
     try {
       setIsDownloading(true);
 
-      // Request permissions
-      if (Platform.OS === 'android') {
-        const { status } = await MediaLibrary.requestPermissionsAsync();
-        if (status !== 'granted') {
-          Alert.alert('Permission Denied', 'Storage permission is required to save images');
-          return;
-        }
-      }
-
-      // Capture screenshot
       const uri = await slipRef.current.capture();
-      
-      // Save to media library
-      const asset = await MediaLibrary.createAssetAsync(uri);
-      await MediaLibrary.createAlbumAsync('PayFlex', asset, false);
-      
-      Alert.alert(
-        'Success',
-        'Verification slip saved to gallery',
-        [
-          {
-            text: 'Share',
-            onPress: async () => {
-              if (await Sharing.isAvailableAsync()) {
-                await Sharing.shareAsync(uri);
-              }
-            },
-          },
-          { text: 'OK' },
-        ]
-      );
+
+      if (!(await Sharing.isAvailableAsync())) {
+        Alert.alert('Not available', 'Sharing is not available on this device.');
+        return;
+      }
+      await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'Save or share verification slip' });
     } catch (error) {
       console.error('Error saving image:', error);
       Alert.alert('Error', error.message || 'Failed to save image');
@@ -447,24 +421,7 @@ export default function VerificationSlip({
         </html>
       `;
 
-      // Request permissions on Android
-      if (Platform.OS === 'android') {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-          {
-            title: 'Storage Permission',
-            message: 'App needs access to save PDF',
-            buttonNeutral: 'Ask Me Later',
-            buttonNegative: 'Cancel',
-            buttonPositive: 'OK',
-          }
-        );
-        
-        if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-          Alert.alert('Permission Denied', 'Storage permission is required');
-          return;
-        }
-      }
+      // The PDF is written to the app's own folder: no storage permission is needed.
 
       // Generate PDF
       const { uri } = await Print.printToFileAsync({ 

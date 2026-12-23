@@ -1,6 +1,7 @@
 // services/bookingService.js
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '../utility/storageKeys';
+import { getIdempotencyKey, releaseIdempotencyKey } from 'utility/idempotency';
 import { GeneralApiIPAddress } from 'utility/apiIPAdress';
 
 const API_BASE_URL = GeneralApiIPAddress; // Update with your API URL
@@ -68,9 +69,11 @@ export const createBooking = async (bookingData) => {
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
+        'Idempotency-Key': getIdempotencyKey('/bookings', bookingData),
       },
       body: JSON.stringify(bookingData),
     });
+    releaseIdempotencyKey('/bookings', bookingData); // got an HTTP answer: attempt settled
 
     const result = await handleResponse(response);
     console.log('✅ Booking created:', result.data.bookingReference);

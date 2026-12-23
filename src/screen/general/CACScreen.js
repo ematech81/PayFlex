@@ -627,8 +627,7 @@ const ComplianceChecker = React.memo(({ name1, name2, lob, tc, onSupportingDocRe
 const ImageUpload = React.memo(({ label, subtitle, required, value, fileName, fileKB, onPick, tc }) => {
   const [err, setErr] = useState('');
   const pick = async () => {
-    const p = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (p.status !== 'granted') { Alert.alert('Permission needed', 'Allow photo library access.'); return; }
+    // No permission prompt needed: the system photo picker only exposes the photo the user chooses.
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85, base64: true, allowsEditing: false });
     if (r.canceled) return;
     const a  = r.assets[0];

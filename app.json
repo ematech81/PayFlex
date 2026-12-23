@@ -26,21 +26,16 @@
       },
       "googleServicesFile": "./google-services.json",
       "edgeToEdgeEnabled": true,
-      "permissions": [
-        "WRITE_EXTERNAL_STORAGE",
-        "READ_EXTERNAL_STORAGE",
-        "READ_MEDIA_IMAGES",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
-        "android.permission.READ_MEDIA_IMAGES"
-      ],
       "blockedPermissions": [
         "com.google.android.gms.permission.AD_ID",
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
         "android.permission.READ_MEDIA_AUDIO",
         "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "package": "com.ematech81.payflex"
@@ -58,13 +53,6 @@
           "color": "#4a00e0",
           "sounds": [],
           "androidMode": "default"
-        }
-      ],
-      [
-        "expo-media-library",
-        {
-          "photosPermission": "Allow PayFlex to save verification slips to your photos.",
-          "savePhotosPermission": "Allow PayFlex to save verification slips."
         }
       ],
       "@react-native-community/datetimepicker",

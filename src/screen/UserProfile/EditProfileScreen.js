@@ -62,12 +62,7 @@ export default function EditProfileScreen({ navigation }) {
 
   // ── Image picker ────────────────────────────────────────────────────────────
   const handlePickPhoto = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Please allow access to your photo library to change your profile photo.');
-      return;
-    }
-
+    // No permission prompt needed: the system photo picker only exposes the photo the user chooses.
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,

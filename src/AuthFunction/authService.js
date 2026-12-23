@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Device from 'expo-device';
 import { ApiIPAddress } from 'utility/apiIPAdress';
 import { STORAGE_KEYS } from 'utility/storageKeys';
+import { getIdempotencyKey, releaseIdempotencyKey } from 'utility/idempotency';
 
 // ---------- Configuration ----------
 const BASE_URL = ApiIPAddress;
@@ -746,14 +747,21 @@ export const verifyMyNIN = async (nin) => {
     const token = await AsyncStorage.getItem(STORAGE_KEYS.TOKEN);
     if (!token) throw new Error('Authentication required');
 
+    const ninPath = '/verification/verify-nin';
+    const ninBody = { nin };
     const response = await fetchWithTimeout(
-      `${BASE_URL.replace('/auth', '')}/verification/verify-nin`,
+      `${BASE_URL.replace('/auth', '')}${ninPath}`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ nin }),
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+          'Idempotency-Key': getIdempotencyKey(ninPath, ninBody),
+        },
+        body: JSON.stringify(ninBody),
       }
     );
+    releaseIdempotencyKey(ninPath, ninBody); // got an HTTP answer: attempt settled
     return await handleResponse(response);
   } catch (error) {
     console.error('❌ Verify NIN Error:', error.message);

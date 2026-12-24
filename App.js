@@ -187,11 +187,19 @@ function BottomTabs() {
           } else if (route.name === 'Invoices') {
             iconName = focused ? 'document-text' : 'document-text-outline';
           }
+          // The pill is drawn BEHIND the icon with negative offsets, so the icon's own
+          // box keeps its exact size (a bigger wrapper collapsed inside the tab item).
           return (
-            <View style={{
-              paddingHorizontal: 18, paddingVertical: 4, borderRadius: 16,
-              backgroundColor: focused ? (isDarkMode ? 'rgba(139,92,246,0.18)' : '#EDE7FF') : 'transparent',
-            }}>
+            <View style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
+              {focused && (
+                <View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute', left: -18, right: -18, top: -5, bottom: -5, borderRadius: 16,
+                    backgroundColor: isDarkMode ? 'rgba(139,92,246,0.18)' : '#EDE7FF',
+                  }}
+                />
+              )}
               <Ionicons name={iconName} size={22} color={color} />
             </View>
           );

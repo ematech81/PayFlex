@@ -1,4 +1,5 @@
 // src/screens/SignUpScreen.js
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Alert, Linking, ActivityIndicator, StatusBar, TouchableWithoutFeedback, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useThem } from 'constants/useTheme';
@@ -13,6 +14,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 
 export default function SignUpScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const isDark = useThem();
   const theme = isDark ? colors.dark : colors.light;
 
@@ -115,7 +117,7 @@ return (
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{
         padding: 16,
-        paddingBottom: 120,
+        paddingBottom: insets.bottom + 120,
         flexGrow: 1,
       }}
       keyboardShouldPersistTaps="handled"

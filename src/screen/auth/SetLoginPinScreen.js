@@ -1,4 +1,5 @@
 // src/screens/SetLoginPinScreen.js
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useState } from 'react';
 import {
   View,
@@ -18,6 +19,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from 'utility/storageKeys';
 
 export default function SetLoginPinScreen({ route, navigation }) {
+  const insets = useSafeAreaInsets();
   const { phone, userId } = route.params || {}; // ✅ include userId
   const isDark = useThem();
   const theme = isDark ? colors.dark : colors.light;
@@ -65,7 +67,7 @@ export default function SetLoginPinScreen({ route, navigation }) {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.background }}>
+    <View style={{ flex: 1, backgroundColor: theme.background, paddingBottom: insets.bottom }}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
       <AuthHeader title="Set Login PIN" subtitle="" />
 <View style={{padding: 16, marginTop: 30, marginBottom: 10}}><Text style={{fontSize: 17,color: theme.subtext}}>Create 6-Digit PIN for login</Text></View>

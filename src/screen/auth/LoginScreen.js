@@ -1,4 +1,5 @@
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // src/screens/LoginScreen.js
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -26,6 +27,7 @@ import AuthHeader from 'component/AuthHeader';
 import { STORAGE_KEYS } from 'utility/storageKeys';
 
 export default function LoginScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const isDark = useThem();
   const theme = isDark ? colors.dark : colors.light;
   const { login: walletLogin } = useWallet();
@@ -381,7 +383,7 @@ export default function LoginScreen({ navigation }) {
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
       <ScrollView
         style={{ backgroundColor: theme.background }}
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >

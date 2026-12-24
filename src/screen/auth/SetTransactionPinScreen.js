@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   View,
   Text,
@@ -25,6 +26,7 @@ import { STORAGE_KEYS } from 'utility/storageKeys';
 const BASE_URL = ApiIPAddress;
 
 export default function SetTransactionPinScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
   const { fromScreen, fromRegistration } = route.params || {};
   const isDarkMode = useThem();
   const themeColors = isDarkMode ? colors.dark : colors.light;
@@ -117,7 +119,7 @@ export default function SetTransactionPinScreen({ navigation, route }) {
         />
 
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 40 }]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >

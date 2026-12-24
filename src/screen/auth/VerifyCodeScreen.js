@@ -1,4 +1,5 @@
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // src/screens/VerifyOTPScreen.js
 import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Alert, StatusBar, ActivityIndicator } from 'react-native';
@@ -13,6 +14,7 @@ import { STORAGE_KEYS } from 'utility/storageKeys';
 
 
 export default function VerifyOTPScreen({ route, navigation }) {
+  const insets = useSafeAreaInsets();
   const { userId, phone, fromSignup, isDeviceVerification, pin } = route.params;
   const isDark = useThem();
   const theme = isDark ? colors.dark : colors.light;
@@ -228,7 +230,7 @@ export default function VerifyOTPScreen({ route, navigation }) {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.background }}>
+    <View style={{ flex: 1, backgroundColor: theme.background, paddingBottom: insets.bottom }}>
       <StatusBar barStyle='light-content' backgroundColor='transparent' translucent />
       
       <AuthHeader 

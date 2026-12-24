@@ -200,7 +200,7 @@ export default function AirtimeScreen({ navigation, route }) {
         <View style={[styles.feeHint, { backgroundColor: `${themeColors.primary}0C` }]}>
           <Ionicons name="information-circle-outline" size={13} color={themeColors.subtext} />
           <Text style={[styles.feeHintText, { color: themeColors.subtext }]}>
-            Topping up a different number adds a ₦20 convenience fee.
+            Topping up a different number adds a small convenience fee (never more than ₦5).
           </Text>
         </View>
 

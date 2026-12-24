@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, Alert, TouchableOpacity } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -6,14 +6,27 @@ import { ApiIPAddress } from 'utility/apiIPAdress';
 import { useWallet } from 'context/WalletContext';
 import { STORAGE_KEYS } from 'utility/storageKeys';
 
-const DEV_PHONE_SUFFIX = '9011495230';
-
 export default function AddWalletFund() {
-    const { refreshWallet, wallet } = useWallet();
+    const { refreshWallet } = useWallet();
     const [loading, setLoading] = useState(false);
+    // The SERVER decides who may see/use this (email + phone allowlist). Hidden until it says yes.
+    const [isDevAccount, setIsDevAccount] = useState(false);
 
-    const userPhone = wallet?.user?.phone ?? '';
-    const isDevAccount = __DEV__ || userPhone.endsWith(DEV_PHONE_SUFFIX);
+    useEffect(() => {
+      let cancelled = false;
+      (async () => {
+        try {
+          const token = await AsyncStorage.getItem(STORAGE_KEYS.TOKEN);
+          if (!token) return;
+          const res = await fetch(`${ApiIPAddress}/dev-tools`, { headers: { Authorization: `Bearer ${token}` } });
+          const data = await res.json();
+          if (!cancelled) setIsDevAccount(Boolean(data?.success && data?.enabled));
+        } catch {
+          if (!cancelled) setIsDevAccount(false);
+        }
+      })();
+      return () => { cancelled = true; };
+    }, []);
   
     const addTestFunds = async (amount) => {
       try {

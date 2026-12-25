@@ -191,12 +191,19 @@ export default function ReferralScreen({ navigation }) {
     );
   }
 
-  const milestones = [
-    { count: 10, reward: 2000, claimed: referralData?.claimedMilestones?.includes(10) },
-    { count: 25, reward: 5000, claimed: referralData?.claimedMilestones?.includes(25) },
-    { count: 50, reward: 15000, claimed: referralData?.claimedMilestones?.includes(50) },
-    { count: 100, reward: 50000, claimed: referralData?.claimedMilestones?.includes(100) },
+  // The server owns the reward table (and which ones this user already claimed); this is only a fallback.
+  const DEFAULT_MILESTONES = [
+    { count: 20, reward: 2000 },
+    { count: 80, reward: 5000 },
+    { count: 150, reward: 15000 },
+    { count: 250, reward: 30000 },
   ];
+  const claimedList = referralData?.claimedMilestones || [];
+  const milestones = (referralData?.milestones?.length ? referralData.milestones : DEFAULT_MILESTONES).map((m) => ({
+    count: m.count,
+    reward: m.reward,
+    claimed: claimedList.includes(m.count),
+  }));
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>

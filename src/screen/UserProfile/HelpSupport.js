@@ -48,7 +48,7 @@ const FAQS = [
   },
   {
     q: 'How does the Referral Program work?',
-    a: 'Share your unique referral code with friends. A referral counts once your friend signs up with your code and funds their wallet with ₦1,000 or more. Milestone rewards are credited to your wallet: ₦2,000 at 20 referrals, ₦5,000 at 80, ₦15,000 at 150 and ₦30,000 at 250.',
+    a: 'Share your unique referral code with friends. A referral counts once your friend signs up with your code, funds their wallet with ₦1,000 or more and makes a purchase. Rewards unlock after a 14-day check and are credited to your wallet: ₦2,000 at 20 referrals, ₦5,000 at 80, ₦15,000 at 150 and ₦30,000 at 250. Each reward is paid once, and payouts are limited by a monthly budget, so a claim may occasionally ask you to try again later.',
   },
   {
     q: 'Is my money safe in the PayFlex wallet?',

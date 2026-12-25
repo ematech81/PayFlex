@@ -38,8 +38,10 @@ const StatsCard = ({ icon, label, value, color, themeColors }) => (
 // ============================================
 // MILESTONE CARD COMPONENT
 // ============================================
-const MilestoneCard = ({ milestone, reward, current, claimed, onClaim, themeColors }) => {
+const MilestoneCard = ({ milestone, reward, current, counted, claimed, onClaim, themeColors }) => {
   const progress = (current / milestone) * 100;
+  // Enough friends have joined, but some are still inside the 14-day check.
+  const isHolding = !claimed && counted >= milestone && current < milestone;
   const isEligible = current >= milestone && !claimed;
   const isCompleted = claimed;
 
@@ -73,6 +75,12 @@ const MilestoneCard = ({ milestone, reward, current, claimed, onClaim, themeColo
         )}
       </View>
       
+      {isHolding && (
+        <Text style={[styles.milestoneProgress, { color: '#F59E0B', marginTop: 8 }]}>
+          {counted} counted, {current} passed the 14-day check. Unlocks as the rest clear.
+        </Text>
+      )}
+
       {/* Progress Bar */}
       {!isCompleted && (
         <View style={[styles.progressBar, { backgroundColor: themeColors.border }]}>
@@ -94,32 +102,39 @@ const MilestoneCard = ({ milestone, reward, current, claimed, onClaim, themeColo
 // ============================================
 // REFERRAL USER CARD
 // ============================================
-const ReferralUserCard = ({ user, themeColors }) => (
-  <View style={[styles.userCard, { backgroundColor: themeColors.card }]}>
-    <View style={[styles.userAvatar, { backgroundColor: `${themeColors.primary}20` }]}>
-      <Text style={[styles.userInitial, { color: themeColors.primary }]}>
-        {user.firstName.charAt(0).toUpperCase()}
-      </Text>
+const referralStatusInfo = (user) => {
+  const status = user.status || (user.qualified === false ? 'pending' : 'counted');
+  if (status === 'pending') {
+    return { text: 'Waiting for first wallet funding (₦1,000+) and first purchase', icon: 'time-outline', color: '#F59E0B' };
+  }
+  if (status === 'holding') {
+    const when = user.releasesAt ? new Date(user.releasesAt).toLocaleDateString() : null;
+    return { text: when ? `Counted. Passes the 14-day check on ${when}` : 'Counted. In the 14-day check', icon: 'hourglass-outline', color: '#3B82F6' };
+  }
+  return { text: `Joined ${new Date(user.createdAt).toLocaleDateString()}`, icon: 'checkmark-circle', color: '#10B981' };
+};
+
+const ReferralUserCard = ({ user, themeColors }) => {
+  const info = referralStatusInfo(user);
+  return (
+    <View style={[styles.userCard, { backgroundColor: themeColors.card }]}>
+      <View style={[styles.userAvatar, { backgroundColor: `${themeColors.primary}20` }]}>
+        <Text style={[styles.userInitial, { color: themeColors.primary }]}>
+          {(user.firstName || '?').charAt(0).toUpperCase()}
+        </Text>
+      </View>
+      <View style={styles.userInfo}>
+        <Text style={[styles.userName, { color: themeColors.heading }]}>
+          {user.firstName} {user.lastName}
+        </Text>
+        <Text style={[styles.userDate, { color: themeColors.subtext }]}>{info.text}</Text>
+      </View>
+      <View style={[styles.successBadge, { backgroundColor: `${info.color}20` }]}>
+        <Ionicons name={info.icon} size={16} color={info.color} />
+      </View>
     </View>
-    <View style={styles.userInfo}>
-      <Text style={[styles.userName, { color: themeColors.heading }]}>
-        {user.firstName} {user.lastName}
-      </Text>
-      <Text style={[styles.userDate, { color: themeColors.subtext }]}>
-        {user.qualified === false
-          ? 'Waiting for first wallet funding'
-          : `Joined ${new Date(user.createdAt).toLocaleDateString()}`}
-      </Text>
-    </View>
-    <View style={[styles.successBadge, { backgroundColor: user.qualified === false ? '#F59E0B20' : '#10B98120' }]}>
-      <Ionicons
-        name={user.qualified === false ? 'time-outline' : 'checkmark-circle'}
-        size={16}
-        color={user.qualified === false ? '#F59E0B' : '#10B981'}
-      />
-    </View>
-  </View>
-);
+  );
+};
 
 // ============================================
 // MAIN SCREEN
@@ -185,7 +200,7 @@ export default function ReferralScreen({ navigation }) {
         loadReferralData(); // Refresh data
       }
     } catch (error) {
-      Alert.alert('Error', error.response?.data?.message || 'Failed to claim reward');
+      Alert.alert('Cannot claim yet', error.response?.data?.message || error.message || 'Failed to claim reward');
     }
   };
 
@@ -359,7 +374,7 @@ export default function ReferralScreen({ navigation }) {
                 Get Rewarded
               </Text>
               <Text style={[styles.stepText, { color: themeColors.subtext }]}>
-                A referral counts once your friend funds their wallet with ₦1,000 or more. Reach 20 referrals to earn ₦2,000, 80 for ₦5,000, 150 for ₦15,000 and 250 for ₦30,000.
+                A referral counts once your friend funds their wallet with ₦1,000 or more and makes a purchase. Rewards unlock after a 14-day check: 20 referrals earn ₦2,000, 80 earn ₦5,000, 150 earn ₦15,000 and 250 earn ₦30,000.
               </Text>
             </View>
           </View>
@@ -369,13 +384,19 @@ export default function ReferralScreen({ navigation }) {
         <Text style={[styles.milestoneHeader, { color: themeColors.heading }]}>
           Milestone Rewards
         </Text>
+        {referralData?.rewardsPaused && (
+          <Text style={[styles.milestoneProgress, { color: '#F59E0B', marginBottom: 10 }]}>
+            Reward payouts are temporarily paused. Your referrals are safe and you can claim when they resume.
+          </Text>
+        )}
         
         {milestones.map((milestone) => (
           <MilestoneCard
             key={milestone.count}
             milestone={milestone.count}
             reward={milestone.reward}
-            current={referralData?.totalReferrals || 0}
+            current={referralData?.matureReferrals ?? referralData?.totalReferrals ?? 0}
+            counted={referralData?.totalReferrals || 0}
             claimed={milestone.claimed}
             onClaim={() => handleClaimMilestone(milestone.count)}
             themeColors={themeColors}

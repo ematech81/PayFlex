@@ -931,6 +931,9 @@ export const merpiGetSchedulePackages = (params) => makeGeneralGetQuery('/merpi/
 export const merpiGetSeats     = (scheduleId, busId, departureDate) =>
   makeGeneralGet(`/merpi/bus/seats/${scheduleId}/${busId}/${departureDate}`);
 export const merpiBuyBusTicket = (pin, data)  => makeGeneralRequest('/merpi/bus/buy', { ...data, pin });
+// Transporters (GUO, ABC, ...) and one transporter's routes with prices + departure → destination index
+export const merpiGetBusOperators     = ()           => makeGeneralGet('/merpi/bus/operators');
+export const merpiGetOperatorRoutes   = (businessId) => makeGeneralGet(`/merpi/bus/operators/${encodeURIComponent(businessId)}/routes`);
 
 // ─── MERPI / Syticks — Events ─────────────────────────────────────────────────
 export const merpiGetEvents          = (params) => makeGeneralGetQuery('/merpi/events', params);

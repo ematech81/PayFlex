@@ -106,11 +106,17 @@ const ReferralUserCard = ({ user, themeColors }) => (
         {user.firstName} {user.lastName}
       </Text>
       <Text style={[styles.userDate, { color: themeColors.subtext }]}>
-        Joined {new Date(user.createdAt).toLocaleDateString()}
+        {user.qualified === false
+          ? 'Waiting for first wallet funding'
+          : `Joined ${new Date(user.createdAt).toLocaleDateString()}`}
       </Text>
     </View>
-    <View style={[styles.successBadge, { backgroundColor: '#10B98120' }]}>
-      <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+    <View style={[styles.successBadge, { backgroundColor: user.qualified === false ? '#F59E0B20' : '#10B98120' }]}>
+      <Ionicons
+        name={user.qualified === false ? 'time-outline' : 'checkmark-circle'}
+        size={16}
+        color={user.qualified === false ? '#F59E0B' : '#10B981'}
+      />
     </View>
   </View>
 );
@@ -353,7 +359,7 @@ export default function ReferralScreen({ navigation }) {
                 Get Rewarded
               </Text>
               <Text style={[styles.stepText, { color: themeColors.subtext }]}>
-                Earn ₦500-₦1000 instantly credited to your wallet
+                A referral counts once your friend funds their wallet with ₦1,000 or more. Reach 20 referrals to earn ₦2,000, 80 for ₦5,000, 150 for ₦15,000 and 250 for ₦30,000.
               </Text>
             </View>
           </View>

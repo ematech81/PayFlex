@@ -24,6 +24,7 @@ export default function SignUpScreen({ navigation }) {
     phone: '',
     email: '',
     password: '',
+    referralCode: '',
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -191,6 +192,18 @@ return (
 
       {/* Consent */}
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginVertical: 12 }}>
+      {/* Referral code (optional) */}
+      <TextInput
+        placeholder="Referral code (optional)"
+        value={form.referralCode}
+        onChangeText={(t) => setForm({ ...form, referralCode: t.toUpperCase() })}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        maxLength={40}
+        style={inputStyle(theme)}
+        editable={!loading}
+      />
+
         <TouchableOpacity
           onPress={() => setAccepted(!accepted)}
           disabled={loading}

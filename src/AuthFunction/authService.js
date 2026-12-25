@@ -209,6 +209,7 @@ export const AuthService = {
         phone: toE164(data.phone), // Convert to E.164 format
         password: data.password,
         acceptedTerms: data.acceptedTerms === true,
+        ...(data.referralCode && data.referralCode.trim() ? { referralCode: data.referralCode.trim().toUpperCase() } : {}),
       };
 
       const response = await fetchWithTimeout(`${BASE_URL}/register`, {

@@ -15,7 +15,7 @@ export const useWalletNavigation = () => {
           { text: 'Cancel', style: 'cancel' },
           {
             text: 'Deposit Now',
-            onPress: () => navigation.navigate('DepositScreen'),
+            onPress: () => navigation.navigate('FundWallet'),
           },
         ]
       );
@@ -30,7 +30,7 @@ export const useWalletNavigation = () => {
           { text: 'Cancel', style: 'cancel' },
           {
             text: 'Deposit Now',
-            onPress: () => navigation.navigate('DepositScreen'),
+            onPress: () => navigation.navigate('FundWallet'),
           },
         ]
       );

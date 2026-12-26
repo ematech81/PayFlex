@@ -352,7 +352,7 @@ export default function PaymentScreen({ route, navigation }) {
             bookingReference: response.data.bookingReference,
           });
         } else {
-          navigation.replace('BookingConfirmation', {
+          navigation.replace('Receipt', {
             bookingId: response.data.bookingId,
             bookingReference: response.data.bookingReference,
             transactionId: response.data.transactionId,

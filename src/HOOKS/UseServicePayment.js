@@ -348,10 +348,12 @@ export function useServicePayment({
     setShowPinSetupModal(false);
     console.log(`🔐 [${serviceName}] Navigating to PIN setup with stored data:`, pendingPaymentData);
     
+    // Return to the screen we are actually on (its registered route name), not the display name of the service:
+    // 'TV Subscription', 'Electricity', 'Education' etc. are not route names.
     navigation.navigate('SetTransactionPin', {
-      fromScreen: serviceName,
+      fromScreen: route?.name || serviceName,
     });
-  }, [navigation, serviceName, pendingPaymentData]);
+  }, [navigation, route, serviceName, pendingPaymentData]);
 
   /**
    * Handle cancel from PIN setup modal

@@ -228,7 +228,7 @@ export default function BookingHistoryScreen({ navigation }) {
       {activeFilter === 'all' && (
         <TouchableOpacity
           style={[styles.emptyButton, { backgroundColor: themeColors.primary }]}
-          onPress={() => navigation.navigate('Transport')}
+          onPress={() => navigation.navigate('BusBooking')}
         >
           <Text style={styles.emptyButtonText}>Book Now</Text>
         </TouchableOpacity>

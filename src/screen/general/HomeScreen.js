@@ -46,7 +46,7 @@ const services = [
   { id: 'tv',        label: 'TV Subs',        icon: <MaterialCommunityIcons name="television-classic" size={ICON_SIZE + 2} />, screen: 'TVSubscription', color: '#DB2777', bg: ['#FFE6F1', '#FFD0E5'] },
   { id: 'cac',       label: 'CAC',            icon: <Ionicons name="business" size={ICON_SIZE} />,                    screen: 'CACHub',             color: '#0F766E', bg: ['#D9F5F1', '#BDEDE6'] },
   { id: 'nin',       label: 'NIN',            icon: <Ionicons name="finger-print" size={ICON_SIZE} />,                screen: 'NINScreen',          color: '#6D4AE8', bg: ['#EAE4FF', '#D9CEFF'] },
-  { id: 'transport', label: 'Transport',      icon: <Ionicons name="bus" size={ICON_SIZE} />,                         screen: 'Transport',          color: '#16A34A', bg: ['#DEF7E5', '#C6F0D3'] },
+  { id: 'transport', label: 'Transport',      icon: <Ionicons name="bus" size={ICON_SIZE} />,                         screen: 'BusBooking',         color: '#16A34A', bg: ['#DEF7E5', '#C6F0D3'] },
   { id: 'more',      label: 'More',           icon: <Feather name="more-horizontal" size={ICON_SIZE} />,              screen: 'AllServices',        color: '#4F46E5', bg: ['#E6E8FF', '#D3D6FF'] },
 ];
 

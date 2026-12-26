@@ -211,7 +211,7 @@ export default function FlightPassengerDetailsScreen({ navigation }) {
       });
 
       if (response.success && response.data.length > 0) {
-        navigation.navigate('FlightResult', {
+        navigation.navigate('FlightResults', {
           flights: response.data,
           searchParams: {
             origin,

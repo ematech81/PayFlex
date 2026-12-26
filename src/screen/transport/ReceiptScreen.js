@@ -103,7 +103,7 @@ Status: ${booking.status.toUpperCase()}
   const handleGoHome = () => {
     navigation.reset({
       index: 0,
-      routes: [{ name: 'Dashboard' }],
+      routes: [{ name: 'MainTabs' }],
     });
   };
 

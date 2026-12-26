@@ -124,22 +124,40 @@ const OP_PAGE = 20;
 
 function RouteCard({ route, onPress, tc }) {
   const biz = route.business || {};
+  const hasFee = ticketOf(route) > 0;
   return (
     <TouchableOpacity style={[ss.routeCard, { backgroundColor: tc.card }]} onPress={onPress} activeOpacity={0.88}>
-      <OperatorAvatar operator={{ name: biz.name || '?', photo: biz.photo }} size={40} tc={tc} />
-      <View style={{ flex: 1, marginLeft: 12 }}>
-        <Text style={[ss.routeTitle, { color: tc.heading }]} numberOfLines={1}>{placeText(route.from)} → {placeText(route.to)}</Text>
-        <Text style={[ss.routeSub, { color: tc.primary, fontWeight: '700' }]} numberOfLines={1}>{biz.name || 'Transporter'}</Text>
-        {ticketOf(route) > 0 ? (
-          <Text style={[ss.routeSub, { color: tc.subtext }]} numberOfLines={1}>
-            Ticket {formatCurrency(ticketOf(route), 'NGN')} + service fee {formatCurrency(serviceFeeOf(route), 'NGN')}
-          </Text>
-        ) : null}
+      {/* Operator + price */}
+      <View style={ss.cardTop}>
+        <OperatorAvatar operator={{ name: biz.name || '?', photo: biz.photo }} size={36} tc={tc} />
+        <Text style={[ss.operatorName, { color: tc.heading }]} numberOfLines={1}>{biz.name || 'Transporter'}</Text>
+        <View style={[ss.priceBadge, { backgroundColor: tc.primary }]}>
+          <Text style={ss.priceAmount}>{formatCurrency(route.price, 'NGN')}</Text>
+          <Text style={ss.priceSub}>per seat</Text>
+        </View>
       </View>
-      <View style={[ss.priceBadge, { backgroundColor: tc.primary }]}>
-        <Text style={ss.priceAmount}>{formatCurrency(route.price, 'NGN')}</Text>
-        <Text style={ss.priceSub}>per seat</Text>
+
+      {/* Full departure and destination, never cut off */}
+      <View style={ss.journey}>
+        <View style={ss.timeline}>
+          <View style={[ss.dot, { borderColor: tc.primary }]} />
+          <View style={[ss.line, { backgroundColor: tc.border || '#E5E5EA' }]} />
+          <View style={[ss.dot, { backgroundColor: '#10B981', borderColor: '#10B981' }]} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={[ss.placeLabel, { color: tc.subtext }]}>FROM</Text>
+          <Text style={[ss.placeName, { color: tc.heading }]}>{placeText(route.from)}</Text>
+          <Text style={[ss.placeLabel, { color: tc.subtext, marginTop: 10 }]}>TO</Text>
+          <Text style={[ss.placeName, { color: tc.heading }]}>{placeText(route.to)}</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={tc.subtext} />
       </View>
+
+      {hasFee ? (
+        <Text style={[ss.feeText, { color: tc.subtext, borderTopColor: tc.border || '#EEE' }]}>
+          Ticket {formatCurrency(ticketOf(route), 'NGN')} + service fee {formatCurrency(serviceFeeOf(route), 'NGN')}
+        </Text>
+      ) : null}
     </TouchableOpacity>
   );
 }
@@ -479,10 +497,17 @@ const ss = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12 },
   pillLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 0.8, marginBottom: 3 },
   pillValue: { fontSize: 15, fontWeight: '700' },
-  routeCard: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginBottom: 10, borderRadius: 18, padding: 14, shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  routeTitle: { fontSize: 14, fontWeight: '800' },
-  routeSub: { fontSize: 11, marginTop: 3, fontWeight: '500' },
-  priceBadge: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, alignItems: 'center', marginLeft: 10 },
+  routeCard: { marginHorizontal: 16, marginBottom: 12, borderRadius: 20, padding: 14, shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  cardTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  operatorName: { flex: 1, fontSize: 14, fontWeight: '800' },
+  journey: { flexDirection: 'row', alignItems: 'center', marginTop: 14 },
+  timeline: { alignItems: 'center', alignSelf: 'stretch', paddingVertical: 6, marginRight: 12 },
+  dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2.5 },
+  line: { flex: 1, width: 2, marginVertical: 3, borderRadius: 1 },
+  placeLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 0.8 },
+  placeName: { fontSize: 15, fontWeight: '800', marginTop: 2, lineHeight: 20 },
+  feeText: { fontSize: 11, fontWeight: '500', marginTop: 12, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  priceBadge: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, alignItems: 'center' },
   priceAmount: { color: '#FFF', fontSize: 14, fontWeight: '900' },
   priceSub: { color: 'rgba(255,255,255,0.8)', fontSize: 9, fontWeight: '600', marginTop: 1 },
   moreBtn: { alignSelf: 'center', borderWidth: 1.5, borderRadius: 14, paddingHorizontal: 26, paddingVertical: 11, marginTop: 4, marginBottom: 8, minWidth: 170, alignItems: 'center' },

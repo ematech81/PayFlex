@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThem } from 'constants/useTheme';
 import { colors } from 'constants/colors';
 import { StatusBarComponent } from 'component/StatusBar';
+import ServiceHeader from 'component/ServiceHeader';
 import { cacGetRegistrationStatus, cacDownloadCertificate, cacDownloadStatusReport, cacDevForceApprove } from 'AuthFunction/paymentService';
 
 const POLL_INTERVAL = 30000;
@@ -183,17 +184,9 @@ export default function CACStatusScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={[s.container, { backgroundColor: tc.background }]}>
-      <StatusBarComponent />
+      <StatusBarComponent light />
 
-      <View style={[s.header, { backgroundColor: tc.background, borderBottomColor: tc.border || '#E5E5EA', paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="arrow-back" size={24} color={tc.heading} />
-        </TouchableOpacity>
-        <Text style={[s.headerTitle, { color: tc.heading }]}>Registration Status</Text>
-        <TouchableOpacity onPress={() => fetchStatus()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="refresh-outline" size={22} color={tc.primary} />
-        </TouchableOpacity>
-      </View>
+      <ServiceHeader title="Registration Status" subtitle="CAC application progress" onBack={() => navigation.goBack()} rightIcon="refresh-outline" rightLabel="Refresh" onRightPress={() => fetchStatus()} />
 
       <ScrollView contentContainerStyle={[s.scroll, { paddingBottom: insets.bottom + 32 }]} showsVerticalScrollIndicator={false}>
 

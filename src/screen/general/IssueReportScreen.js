@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThem } from 'constants/useTheme';
 import { colors } from 'constants/colors';
 import { StatusBarComponent } from 'component/StatusBar';
+import ServiceHeader from 'component/ServiceHeader';
 import { formatCurrency } from 'CONSTANT/formatCurrency';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GeneralApiIPAddress } from 'utility/apiIPAdress';
@@ -105,14 +106,8 @@ export default function IssueReportScreen({ navigation, route }) {
   if (submitted) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
-        <StatusBarComponent />
-        <View style={[styles.header, { backgroundColor: themeColors.background, borderBottomColor: themeColors.border || '#E0E0E0', paddingTop: insets.top + 8 }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <Ionicons name="arrow-back" size={24} color={themeColors.heading} />
-          </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: themeColors.heading }]}>Report Issue</Text>
-          <View style={{ width: 24 }} />
-        </View>
+        <StatusBarComponent light />
+        <ServiceHeader title="Report Issue" onBack={() => navigation.goBack()} />
 
         <View style={styles.successWrap}>
           <View style={[styles.successCircle, { backgroundColor: '#4CAF5015' }]}>

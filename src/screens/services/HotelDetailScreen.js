@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThem } from 'constants/useTheme';
 import { colors } from 'constants/colors';
 import { StatusBarComponent } from 'component/StatusBar';
+import ServiceHeader from 'component/ServiceHeader';
 import { useWallet } from 'context/WalletContext';
 import { formatCurrency } from 'CONSTANT/formatCurrency';
 import { merpiGetHotelRooms, merpiBookHotelRoom } from 'AuthFunction/paymentService';
@@ -139,7 +140,7 @@ export default function HotelDetailScreen({ navigation, route }) {
   if (loading) {
     return (
       <SafeAreaView style={[ss.container, { backgroundColor: tc.background }]}>
-        <StatusBarComponent />
+        <StatusBarComponent light />
         <View style={ss.centered}><ActivityIndicator size="large" color={tc.primary} /></View>
       </SafeAreaView>
     );
@@ -149,13 +150,7 @@ export default function HotelDetailScreen({ navigation, route }) {
     <SafeAreaView style={[ss.container, { backgroundColor: tc.background }]}>
       <StatusBarComponent />
 
-      <View style={[ss.header, { backgroundColor: tc.background, borderBottomColor: tc.border || '#E5E5EA', paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="arrow-back" size={24} color={tc.heading} />
-        </TouchableOpacity>
-        <Text style={[ss.headerTitle, { color: tc.heading }]} numberOfLines={1}>{hotel?.name || 'Hotel'}</Text>
-        <View style={{ width: 24 }} />
-      </View>
+      <ServiceHeader title={hotel?.name || 'Hotel'} onBack={() => navigation.goBack()} />
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}

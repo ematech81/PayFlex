@@ -13,6 +13,7 @@ export default function ServiceHeader({
   rightIcon = 'time-outline',
   rightLabel = 'History',
   onRightPress,
+  hideBack = false,
 }) {
   const isDark = useThem();
   const insets = useSafeAreaInsets();
@@ -29,15 +30,19 @@ export default function ServiceHeader({
       <View pointerEvents="none" style={styles.glowB} />
 
       <View style={styles.row}>
+        {hideBack ? (
+          <View style={{ width: 44 }} />
+        ) : (
         <TouchableOpacity
-          style={styles.iconBtn}
-          onPress={onBack}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-        >
-          <Ionicons name="arrow-back" size={22} color="#fff" />
-        </TouchableOpacity>
+            style={styles.iconBtn}
+            onPress={onBack}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+          >
+            <Ionicons name="arrow-back" size={22} color="#fff" />
+          </TouchableOpacity>
+        )}
 
         <View style={styles.titleWrap}>
           <Text style={styles.title} numberOfLines={1}>{title}</Text>

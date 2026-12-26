@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThem } from 'constants/useTheme';
 import { colors } from 'constants/colors';
 import { StatusBarComponent } from 'component/StatusBar';
+import ServiceHeader from 'component/ServiceHeader';
 
 const APP_VERSION = '1.0.0';
 const BUILD_NUMBER = '100';
@@ -68,15 +69,9 @@ export default function About({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
-      <StatusBarComponent />
+      <StatusBarComponent light />
 
-      <View style={[styles.header, { backgroundColor: themeColors.background, borderBottomColor: themeColors.border || '#E0E0E0', paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="arrow-back" size={24} color={themeColors.heading} />
-        </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: themeColors.heading }]}>About</Text>
-        <View style={{ width: 24 }} />
-      </View>
+      <ServiceHeader title="About" onBack={() => navigation.goBack()} />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* App identity */}

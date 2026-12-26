@@ -1,5 +1,6 @@
 // screens/TransactionDetailsScreen.js
 import { Ionicons } from '@expo/vector-icons';
+import ServiceHeader from 'component/ServiceHeader';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -369,18 +370,16 @@ const renderServiceDetails = (txn, colors) => {
   // ========================================
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
-    <StatusBarComponent/>
+    <StatusBarComponent light />
       {/* Header */}
-      <View style={[styles.header, { backgroundColor: themeColors.card }]}>
-        <BackBtn onPress={() => navigation.goBack()} />
-        <Text style={[styles.headerTitle, { color: themeColors.heading }]}>
-          Transaction Details
-        </Text>
-        <HistoryComponent
-  onPress={() => navigation.navigate('Orders')}
-/>
-
-      </View>
+      <ServiceHeader
+        title="Transaction Details"
+        subtitle="Receipt and status"
+        onBack={() => navigation.goBack()}
+        rightIcon="time-outline"
+        rightLabel="History"
+        onRightPress={() => navigation.navigate('Orders')}
+      />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Status Card */}

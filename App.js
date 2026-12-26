@@ -7,6 +7,8 @@ import {
   useNavigation,
 } from '@react-navigation/native';
 import { View, ActivityIndicator } from 'react-native';
+import { StatusBarComponent } from 'component/StatusBar';
+import ServiceHeader from 'component/ServiceHeader';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // import { STORAGE_KEYS } from 'utility/authService';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -125,29 +127,41 @@ function InvoiceTabs() {
   const isDarkMode = useThem();
   const themeColors = isDarkMode ? colors.dark : colors.light;
   return (
-    <TopTab.Navigator
-      initialRouteName="InvoiceList"
-      screenOptions={{
-        tabBarStyle: {
-          backgroundColor: themeColors.card,
-          borderBottomWidth: 1,
-          borderBottomColor: isDarkMode ? '#444' : '#e0e0e0',
-          marginTop: 30,
-        },
-        tabBarActiveTintColor: themeColors.primary,
-        tabBarInactiveTintColor: themeColors.subheading,
-        tabBarIndicatorStyle: {
-          backgroundColor: themeColors.primary,
-        },
-      }}
-    >
-      <TopTab.Screen
-        name="InvoiceList"
-        component={InvoiceTabScreen}
-        options={{ title: 'Invoices' }}
-      />
-      <TopTab.Screen name="Customers" component={CustomerTabScreen} />
-    </TopTab.Navigator>
+    <View style={{ flex: 1, backgroundColor: themeColors.background }}>
+      <StatusBarComponent light />
+      <ServiceHeader title="Invoices" subtitle="Create and manage your invoices" hideBack />
+      <TopTab.Navigator
+        initialRouteName="InvoiceList"
+        screenOptions={{
+          tabBarStyle: {
+            backgroundColor: themeColors.card,
+            marginHorizontal: 16,
+            marginTop: 14,
+            borderRadius: 16,
+            elevation: 2,
+            shadowColor: '#1E1B4B',
+            shadowOpacity: 0.06,
+            shadowRadius: 8,
+            shadowOffset: { width: 0, height: 2 },
+          },
+          tabBarLabelStyle: { fontWeight: '800', fontSize: 13, textTransform: 'none' },
+          tabBarActiveTintColor: themeColors.primary,
+          tabBarInactiveTintColor: themeColors.subheading,
+          tabBarIndicatorStyle: {
+            backgroundColor: themeColors.primary,
+            height: 3,
+            borderRadius: 3,
+          },
+        }}
+      >
+        <TopTab.Screen
+          name="InvoiceList"
+          component={InvoiceTabScreen}
+          options={{ title: 'Invoices' }}
+        />
+        <TopTab.Screen name="Customers" component={CustomerTabScreen} />
+      </TopTab.Navigator>
+    </View>
   );
 }
 

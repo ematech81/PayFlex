@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   FlatList,
-  SafeAreaView,
   TouchableOpacity,
   Alert,
 } from 'react-native';
@@ -13,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThem } from 'constants/useTheme';
 import { colors } from 'constants/colors';
 import { StatusBarComponent } from 'component/StatusBar';
+import ServiceHeader from 'component/ServiceHeader';
 import { useNotifications } from 'context/NotificationContext';
 import { formatCurrency } from 'CONSTANT/formatCurrency';
 
@@ -44,7 +44,7 @@ function NotificationItem({ item, themeColors, onPress }) {
       style={[
         styles.item,
         { backgroundColor: themeColors.card },
-        !item.read && { borderLeftWidth: 3, borderLeftColor: cfg.color },
+        !item.read && { borderWidth: 1, borderColor: `${cfg.color}55` },
       ]}
       onPress={() => onPress(item)}
       activeOpacity={0.8}
@@ -89,37 +89,29 @@ export default function NotificationsInboxScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
-      <StatusBarComponent />
+    <View style={[styles.container, { backgroundColor: themeColors.background }]}>
+      <StatusBarComponent light />
 
-      {/* Header */}
-      <View style={[styles.header, { backgroundColor: themeColors.background, borderBottomColor: themeColors.border || '#E0E0E0', paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="arrow-back" size={24} color={themeColors.heading} />
-        </TouchableOpacity>
+      <ServiceHeader
+        title="Notifications"
+        subtitle={unreadCount > 0 ? `${unreadCount} unread` : 'You are all caught up'}
+        onBack={() => navigation.goBack()}
+        rightIcon="checkmark-done-outline"
+        rightLabel="Mark all read"
+        onRightPress={unreadCount > 0 ? markAllRead : undefined}
+      />
 
-        <View style={styles.headerCenter}>
-          <Text style={[styles.headerTitle, { color: themeColors.heading }]}>Notifications</Text>
-          {unreadCount > 0 && (
-            <View style={[styles.headerBadge, { backgroundColor: themeColors.primary }]}>
-              <Text style={styles.headerBadgeText}>{unreadCount}</Text>
-            </View>
-          )}
+      {notifications.length > 0 && (
+        <View style={styles.subRow}>
+          <Text style={[styles.subRowText, { color: themeColors.subheading }]}>
+            {notifications.length} notification{notifications.length === 1 ? '' : 's'}
+          </Text>
+          <TouchableOpacity onPress={handleClearAll} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.clearBtn}>
+            <Ionicons name="trash-outline" size={15} color="#EF4444" />
+            <Text style={styles.clearText}>Clear all</Text>
+          </TouchableOpacity>
         </View>
-
-        <View style={styles.headerActions}>
-          {unreadCount > 0 && (
-            <TouchableOpacity onPress={markAllRead} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.headerBtn}>
-              <Text style={[styles.headerBtnText, { color: themeColors.primary }]}>Mark all read</Text>
-            </TouchableOpacity>
-          )}
-          {notifications.length > 0 && (
-            <TouchableOpacity onPress={handleClearAll} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.headerBtn}>
-              <Ionicons name="trash-outline" size={20} color="#FF6B6B" />
-            </TouchableOpacity>
-          )}
-        </View>
-      </View>
+      )}
 
       <FlatList
         data={notifications}
@@ -139,59 +131,40 @@ export default function NotificationsInboxScreen({ navigation }) {
           </View>
         }
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    gap: 8,
-  },
-  headerCenter: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headerTitle: { fontSize: 17, fontWeight: '700' },
-  headerBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
-    minWidth: 22,
-    alignItems: 'center',
-  },
-  headerBadgeText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  headerBtn: { padding: 2 },
-  headerBtnText: { fontSize: 13, fontWeight: '600' },
-  listContent: { paddingVertical: 8 },
+  subRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 4 },
+  subRowText: { fontSize: 13, fontWeight: '600' },
+  clearBtn: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  clearText: { color: '#EF4444', fontSize: 13, fontWeight: '700' },
+  listContent: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 32 },
   emptyContainer: { flex: 1 },
   item: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     paddingVertical: 14,
     gap: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#F0F0F0',
+    borderRadius: 18,
+    marginBottom: 10,
+    shadowColor: '#1E1B4B',
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
   },
-  iconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexShrink: 0,
-  },
+  iconCircle: { width: 44, height: 44, borderRadius: 16, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
   itemBody: { flex: 1 },
   itemTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  itemTitle: { fontSize: 14, fontWeight: '500', flex: 1, marginRight: 8 },
-  unread: { fontWeight: '700' },
+  itemTitle: { fontSize: 14, fontWeight: '600', flex: 1, marginRight: 8 },
+  unread: { fontWeight: '800' },
   itemTime: { fontSize: 11, flexShrink: 0 },
   itemBody2: { fontSize: 13, lineHeight: 18 },
-  unreadDot: { width: 8, height: 8, borderRadius: 4, marginTop: 4, flexShrink: 0 },
+  unreadDot: { width: 9, height: 9, borderRadius: 5, marginTop: 4, flexShrink: 0 },
   emptyWrap: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40, paddingTop: 80, gap: 12 },
   emptyTitle: { fontSize: 18, fontWeight: '700', textAlign: 'center' },
   emptyBody: { fontSize: 14, textAlign: 'center', lineHeight: 20 },

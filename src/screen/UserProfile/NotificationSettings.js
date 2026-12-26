@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThem } from 'constants/useTheme';
 import { colors } from 'constants/colors';
 import { StatusBarComponent } from 'component/StatusBar';
+import ServiceHeader from 'component/ServiceHeader';
 
 const PREFS_KEY = '@payflex_notification_prefs';
 
@@ -75,19 +76,9 @@ export default function NotificationSettings({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
-      <StatusBarComponent />
+      <StatusBarComponent light />
 
-      <View style={[styles.header, { backgroundColor: themeColors.background, borderBottomColor: themeColors.border || '#E0E0E0', paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="arrow-back" size={24} color={themeColors.heading} />
-        </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: themeColors.heading }]}>Notifications</Text>
-        <TouchableOpacity onPress={toggleAll}>
-          <Text style={[styles.toggleAll, { color: themeColors.primary }]}>
-            {allOn ? 'Mute all' : 'Enable all'}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      <ServiceHeader title="Notifications" subtitle="Choose what you hear about" onBack={() => navigation.goBack()} rightIcon="notifications-outline" rightLabel={allOn ? 'Mute all' : 'Enable all'} onRightPress={toggleAll} />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {NOTIFICATION_GROUPS.map(group => (

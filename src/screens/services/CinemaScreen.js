@@ -8,6 +8,7 @@
 // import { useThem } from 'constants/useTheme';
 // import { colors } from 'constants/colors';
 // import { StatusBarComponent } from 'component/StatusBar';
+import ServiceHeader from 'component/ServiceHeader';
 // import { merpiGetMovies } from 'AuthFunction/paymentService';
 
 // const pad = (n) => String(n).padStart(2, '0');
@@ -128,7 +129,7 @@
 
 //   return (
 //     <SafeAreaView style={[ss.container, { backgroundColor: tc.background }]}>
-//       <StatusBarComponent />
+//       <StatusBarComponent light />
 
 //       <View style={[ss.header, { backgroundColor: tc.background, borderBottomColor: tc.border || '#E5E5EA', paddingTop: insets.top + 8 }]}>
 //         <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
@@ -443,29 +444,7 @@ export default function CinemaScreen({ navigation }) {
       <StatusBarComponent />
 
       {/* ── HEADER ── */}
-      <View
-        style={[
-          ss.header,
-          {
-            paddingTop:        insets.top + (Platform.OS === 'android' ? 10 : 4),
-            backgroundColor:   tc.background,
-            borderBottomColor: tc.border || '#E5E5EA',
-          },
-        ]}
-      >
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          style={[ss.iconBtn, { backgroundColor: tc.card, borderColor: tc.border || '#E5E5EA' }]}
-        >
-          <Ionicons name="arrow-back" size={20} color={tc.heading} />
-        </TouchableOpacity>
-
-        <Text style={[ss.headerTitle, { color: tc.heading }]}>Cinema</Text>
-
-        {/* placeholder to keep title centred */}
-        <View style={ss.iconBtn} />
-      </View>
+      <ServiceHeader title="Cinema" subtitle="Movies near you" onBack={() => navigation.goBack()} />
 
       {/* ── SEARCH ── */}
       <View style={[ss.searchRow, { backgroundColor: tc.background }]}>

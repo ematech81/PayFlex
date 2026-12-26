@@ -4,7 +4,8 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  SafeAreaView,
+  KeyboardAvoidingView,
+  Platform,
   TextInput,
   Alert,
   TouchableOpacity,
@@ -16,29 +17,32 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThem } from 'constants/useTheme';
 import { colors } from 'constants/colors';
+import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBarComponent } from 'component/StatusBar';
+import ServiceHeader from 'component/ServiceHeader';
 import { useWallet } from 'context/WalletContext';
 import { updateProfile, uploadProfilePhoto } from 'AuthFunction/authService';
 
-const Field = ({ label, value, onChangeText, placeholder, keyboardType, themeColors, error }) => (
+const Field = ({ label, icon, value, onChangeText, placeholder, keyboardType, themeColors, error }) => (
   <View style={styles.fieldContainer}>
     <Text style={[styles.label, { color: themeColors.subheading }]}>{label}</Text>
-    <TextInput
+    <View
       style={[
-        styles.input,
-        {
-          backgroundColor: themeColors.card,
-          color: themeColors.heading,
-          borderColor: error ? '#FF6B6B' : themeColors.border || '#E0E0E0',
-        },
+        styles.inputRow,
+        { backgroundColor: themeColors.background, borderColor: error ? '#EF4444' : themeColors.border || '#E6E2F8' },
       ]}
-      value={value}
-      onChangeText={onChangeText}
-      placeholder={placeholder}
-      placeholderTextColor={themeColors.subtext}
-      keyboardType={keyboardType || 'default'}
-      autoCapitalize={keyboardType === 'email-address' ? 'none' : 'words'}
-    />
+    >
+      <Ionicons name={icon} size={18} color={error ? '#EF4444' : themeColors.primary} />
+      <TextInput
+        style={[styles.input, { color: themeColors.heading }]}
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={themeColors.subtext}
+        keyboardType={keyboardType || 'default'}
+        autoCapitalize={keyboardType === 'email-address' ? 'none' : 'words'}
+      />
+    </View>
     {error ? <Text style={styles.errorText}>{error}</Text> : null}
   </View>
 );
@@ -142,23 +146,16 @@ export default function EditProfileScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]}>
-      <StatusBarComponent />
+    <KeyboardAvoidingView style={[styles.container, { backgroundColor: themeColors.background }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <StatusBarComponent light />
 
-      {/* Header */}
-      <View style={[styles.header, { backgroundColor: themeColors.background, borderBottomColor: themeColors.border || '#E0E0E0', paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="arrow-back" size={24} color={themeColors.heading} />
-        </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: themeColors.heading }]}>Edit Profile</Text>
-        <TouchableOpacity onPress={handleSave} disabled={loading} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Text style={[styles.saveBtn, { color: loading ? themeColors.subtext : themeColors.primary }]}>
-            {loading ? 'Saving…' : 'Save'}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      <ServiceHeader
+        title="Edit Profile"
+        subtitle="Update your personal details"
+        onBack={() => navigation.goBack()}
+      />
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 110 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
 
         {/* Avatar */}
         <View style={styles.avatarSection}>
@@ -166,16 +163,14 @@ export default function EditProfileScreen({ navigation }) {
             {currentPhoto ? (
               <Image source={{ uri: currentPhoto }} style={styles.avatarImage} />
             ) : (
-              <View style={[styles.avatarPlaceholder, { backgroundColor: themeColors.primary }]}>
+              <LinearGradient colors={[themeColors.gradientStart || '#3023C9', themeColors.gradientEnd || '#7200E8']} style={styles.avatarPlaceholder}>
                 <Text style={styles.avatarText}>{firstName?.charAt(0)?.toUpperCase() || 'U'}</Text>
-              </View>
+              </LinearGradient>
             )}
-
-            {/* Camera overlay */}
             <View style={[styles.cameraOverlay, { backgroundColor: themeColors.primary }]}>
               {photoLoading
                 ? <ActivityIndicator size="small" color="#FFF" />
-                : <Ionicons name="camera" size={16} color="#FFF" />
+                : <Ionicons name="camera" size={15} color="#FFF" />
               }
             </View>
           </TouchableOpacity>
@@ -184,72 +179,60 @@ export default function EditProfileScreen({ navigation }) {
           </Text>
         </View>
 
-        <Field label="First Name"   value={firstName} onChangeText={setFirstName} placeholder="First name"      themeColors={themeColors} error={errors.firstName} />
-        <Field label="Last Name"    value={lastName}  onChangeText={setLastName}  placeholder="Last name"       themeColors={themeColors} error={errors.lastName} />
-        <Field label="Email"        value={email}     onChangeText={setEmail}     placeholder="Email address"   keyboardType="email-address" themeColors={themeColors} error={errors.email} />
+        {/* Details card */}
+        <View style={[styles.card, { backgroundColor: themeColors.card }]}>
+          <Field label="First name" icon="person-outline" value={firstName} onChangeText={setFirstName} placeholder="First name" themeColors={themeColors} error={errors.firstName} />
+          <Field label="Last name" icon="person-outline" value={lastName} onChangeText={setLastName} placeholder="Last name" themeColors={themeColors} error={errors.lastName} />
+          <Field label="Email" icon="mail-outline" value={email} onChangeText={setEmail} placeholder="Email address" keyboardType="email-address" themeColors={themeColors} error={errors.email} />
 
-        {/* Read-only phone */}
-        <View style={styles.fieldContainer}>
-          <Text style={[styles.label, { color: themeColors.subheading }]}>Phone</Text>
-          <View style={[styles.input, styles.readOnly, { backgroundColor: themeColors.card, borderColor: themeColors.border || '#E0E0E0' }]}>
-            <Text style={[styles.readOnlyText, { color: themeColors.subtext }]}>{user?.phone || '—'}</Text>
-            <Ionicons name="lock-closed-outline" size={16} color={themeColors.subtext} />
+          {/* Read-only phone */}
+          <View style={[styles.fieldContainer, { marginBottom: 0 }]}>
+            <Text style={[styles.label, { color: themeColors.subheading }]}>Phone</Text>
+            <View style={[styles.inputRow, { backgroundColor: `${themeColors.primary}0D`, borderColor: themeColors.border || '#E6E2F8' }]}>
+              <Ionicons name="call-outline" size={18} color={themeColors.subtext} />
+              <Text style={[styles.readOnlyText, { color: themeColors.subheading }]}>{user?.phone || '—'}</Text>
+              <Ionicons name="lock-closed-outline" size={16} color={themeColors.subtext} />
+            </View>
+            <Text style={[styles.hint, { color: themeColors.subtext }]}>Phone number cannot be changed</Text>
           </View>
-          <Text style={[styles.hint, { color: themeColors.subtext }]}>Phone number cannot be changed</Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+
+      {/* Save bar */}
+      <View style={[styles.saveBar, { backgroundColor: themeColors.background, paddingBottom: Math.max(insets.bottom, 12) }]}>
+        <TouchableOpacity onPress={handleSave} disabled={loading} activeOpacity={0.88}>
+          <LinearGradient
+            colors={[themeColors.gradientStart || '#3023C9', themeColors.gradientEnd || '#7200E8']}
+            start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+            style={[styles.saveBtn, loading && { opacity: 0.7 }]}
+          >
+            {loading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.saveText}>Save changes</Text>}
+          </LinearGradient>
+        </TouchableOpacity>
+      </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-  },
-  headerTitle: { fontSize: 17, fontWeight: '700' },
-  saveBtn: { fontSize: 16, fontWeight: '600' },
-  scrollContent: { paddingHorizontal: 16, paddingTop: 24, paddingBottom: 40 },
-  avatarSection: { alignItems: 'center', marginBottom: 32 },
-  avatarWrap: { position: 'relative', marginBottom: 8 },
-  avatarImage: { width: 90, height: 90, borderRadius: 45 },
-  avatarPlaceholder: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarText: { fontSize: 34, fontWeight: '700', color: '#FFF' },
-  cameraOverlay: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#FFF',
-  },
-  avatarHint: { fontSize: 13 },
-  fieldContainer: { marginBottom: 20 },
-  label: { fontSize: 13, fontWeight: '600', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
-  input: {
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
-  },
-  readOnly: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  readOnlyText: { fontSize: 16 },
-  hint: { fontSize: 12, marginTop: 4 },
-  errorText: { fontSize: 12, color: '#FF6B6B', marginTop: 4 },
+  scrollContent: { paddingHorizontal: 16, paddingTop: 22 },
+  avatarSection: { alignItems: 'center', marginBottom: 22 },
+  avatarWrap: { position: 'relative', marginBottom: 10 },
+  avatarImage: { width: 96, height: 96, borderRadius: 48, borderWidth: 3, borderColor: '#FFF' },
+  avatarPlaceholder: { width: 96, height: 96, borderRadius: 48, justifyContent: 'center', alignItems: 'center', borderWidth: 3, borderColor: '#FFF' },
+  avatarText: { fontSize: 36, fontWeight: '800', color: '#FFF' },
+  cameraOverlay: { position: 'absolute', bottom: 0, right: 0, width: 30, height: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: '#FFF' },
+  avatarHint: { fontSize: 13, fontWeight: '500' },
+  card: { borderRadius: 24, padding: 18, shadowColor: '#1E1B4B', shadowOpacity: 0.07, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
+  fieldContainer: { marginBottom: 18 },
+  label: { fontSize: 11, fontWeight: '800', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.8 },
+  inputRow: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 14 },
+  input: { flex: 1, paddingVertical: 14, fontSize: 15, fontWeight: '600' },
+  readOnlyText: { flex: 1, paddingVertical: 14, fontSize: 15, fontWeight: '600' },
+  hint: { fontSize: 12, marginTop: 6 },
+  errorText: { fontSize: 12, color: '#EF4444', marginTop: 6, fontWeight: '600' },
+  saveBar: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 10 },
+  saveBtn: { height: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  saveText: { color: '#FFF', fontSize: 16, fontWeight: '800' },
 });

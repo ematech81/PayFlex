@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThem } from 'constants/useTheme';
 import { colors } from 'constants/colors';
 import { cacGetHistory } from 'AuthFunction/paymentService';
+import ServiceHeader from 'component/ServiceHeader';
 
 const CARDS = [
   {
@@ -69,18 +70,7 @@ export default function CACHubScreen({ navigation }) {
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
 
       {/* Header */}
-      <View style={[s.header, { paddingTop: insets.top + 8, backgroundColor: tc.primary }]}>
-        <TouchableOpacity style={s.backBtn} onPress={() => navigation.goBack()} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={22} color="#FFFFFF" />
-        </TouchableOpacity>
-        <View style={{ flex: 1 }}>
-          <Text style={s.headerTitle}>CAC Registration</Text>
-          <Text style={s.headerSub}>Corporate Affairs Commission</Text>
-        </View>
-        <View style={s.headerIcon}>
-          <Ionicons name="ribbon-outline" size={22} color="#FFFFFF" />
-        </View>
-      </View>
+      <ServiceHeader title="CAC Registration" subtitle="Corporate Affairs Commission" onBack={() => navigation.goBack()} />
 
       <ScrollView
         contentContainerStyle={[s.scroll, { paddingBottom: insets.bottom + 32 }]}

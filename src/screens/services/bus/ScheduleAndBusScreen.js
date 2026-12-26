@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThem } from 'constants/useTheme';
 import { colors } from 'constants/colors';
 import { StatusBarComponent } from 'component/StatusBar';
+import ServiceHeader from 'component/ServiceHeader';
 import { formatCurrency } from 'CONSTANT/formatCurrency';
 import BookingStepIndicator from 'component/bus/BookingStepIndicator';
 import { merpiGetSchedulePackages } from 'AuthFunction/paymentService';
@@ -79,15 +80,9 @@ export default function ScheduleAndBusScreen({ navigation, route: navRoute }) {
 
   return (
     <SafeAreaView style={[ss.container, { backgroundColor: tc.background }]}>
-      <StatusBarComponent />
+      <StatusBarComponent light />
 
-      <View style={[ss.header, { backgroundColor: tc.background, borderBottomColor: tc.border || '#E5E5EA', paddingTop: insets.top + 4 }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="arrow-back" size={24} color={tc.heading} />
-        </TouchableOpacity>
-        <Text style={[ss.headerTitle, { color: tc.heading }]}>Choose Trip</Text>
-        <View style={{ width: 24 }} />
-      </View>
+      <ServiceHeader title="Choose Trip" onBack={() => navigation.goBack()} />
 
       <BookingStepIndicator step={2} total={5} tc={tc} />
 

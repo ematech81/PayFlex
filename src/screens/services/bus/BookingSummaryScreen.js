@@ -117,6 +117,8 @@ export default function BookingSummaryScreen({ navigation, route: navRoute }) {
         ? {
             schedule_type:    'random',
             route_id:         schedule?.route?.id || route?.id,
+            business_id:      route?.business?.id,
+            schedule_id:      schedule?.id,
             bus_id:           bus?.bus_id,
             no_of_passengers: seatCount,
             departure_time:   minutesToHHMM(randomMinutes),
@@ -126,6 +128,8 @@ export default function BookingSummaryScreen({ navigation, route: navRoute }) {
           }
         : {
             schedule_type:  'timed',
+            route_id:       schedule?.route?.id || route?.id,
+            business_id:    route?.business?.id,
             schedule_id:    schedule?.id,
             seats:          seats.map(s => s.id),
             departure_date: timedDepartureDate,

@@ -74,7 +74,8 @@ import CACLLCScreen from 'screen/general/CACLLCScreen';
 import TransferScreen    from 'screens/wallet/TransferScreen';
 import VtuTransferScreen from 'screens/wallet/VtuTransferScreen';
 import CACStatusScreen from 'screens/services/CACStatusScreen';
-import BusBookingScreen from 'screens/services/BusBookingScreen';
+// Old national route list kept at screens/services/BusBookingScreen.js; the transporter-first flow replaces it
+import BusBookingScreen from 'screens/services/BusSearchScreen';
 import BusTicketConfirmationScreen from 'screens/services/BusTicketConfirmationScreen';
 import ScheduleAndBusScreen from 'screens/services/bus/ScheduleAndBusScreen';
 import TripDetailScreen from 'screens/services/bus/TripDetailScreen';

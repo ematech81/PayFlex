@@ -92,6 +92,7 @@ export default function ShareReceiptScreen({ navigation, route }) {
   // ========================================
   const formatDate = (dateString) => {
     const date = new Date(dateString);
+    if (!dateString || Number.isNaN(date.getTime())) return '';
     return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
@@ -366,8 +367,8 @@ export default function ShareReceiptScreen({ navigation, route }) {
           <>
             <ReceiptRow label="Reference" value={transaction.reference} />
             {b.booking_number && <ReceiptRow label="Booking #"  value={b.booking_number} />}
-            {b.departure_date && <ReceiptRow label="Date"        value={b.departure_date} />}
-            {b.departure_time && <ReceiptRow label="Departure"   value={b.departure_time} />}
+            {b.departure_date && <ReceiptRow label="Departure"   value={b.departure_date} />}
+            {b.departure_time && <ReceiptRow label="Time"        value={b.departure_time} />}
             {b.passenger?.fullName && <ReceiptRow label="Passenger" value={b.passenger.fullName} />}
           </>
         );
@@ -500,7 +501,7 @@ export default function ShareReceiptScreen({ navigation, route }) {
            
               <AppImage/> 
            
-               <Text style={styles.footerSubtext}>Transaction Resceipt</Text>
+               <Text style={styles.footerSubtext}>Transaction Receipt</Text>
             </View>
 
             {/* Status Badge */}
@@ -542,7 +543,7 @@ export default function ShareReceiptScreen({ navigation, route }) {
             {/* Transaction Details */}
             <View style={styles.detailsSection}>
               {renderReceiptDetails()}
-              <ReceiptRow label="Date" value={formatDate(transaction.createdAt)} />
+              {!!formatDate(transaction.createdAt) && <ReceiptRow label={transaction.isMerpi ? 'Booked on' : 'Date'} value={formatDate(transaction.createdAt)} />}
             </View>
 
             {/* Footer */}
@@ -551,7 +552,7 @@ export default function ShareReceiptScreen({ navigation, route }) {
                 Thank you for using PayFlex
               </Text>
               <Text style={styles.footerSubtext}>
-                We Are Commited To Serving you Best
+                We Are Committed To Serving You Best
               </Text>
             </View>
           </View>

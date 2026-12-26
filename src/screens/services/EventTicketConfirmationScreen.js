@@ -120,6 +120,7 @@ export default function EventTicketConfirmationScreen({ navigation, route }) {
               type:           'event_ticket',
               amount,
               status:         'confirmed',
+              createdAt:      new Date().toISOString(),
               isMerpi:        true,
               bookingDetails: booking,
             },

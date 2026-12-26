@@ -118,6 +118,7 @@ export default function CinemaTicketConfirmationScreen({ navigation, route }) {
               type:           'cinema_ticket',
               amount,
               status:         'confirmed',
+              createdAt:      new Date().toISOString(),
               isMerpi:        true,
               bookingDetails: booking,
             },

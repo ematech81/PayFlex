@@ -141,6 +141,7 @@ export default function BusTicketConfirmationScreen({ navigation, route }) {
               type:           'bus_ticket',
               amount,
               status,
+              createdAt:      new Date().toISOString(),
               isMerpi:        true,
               bookingDetails: { ...booking, passenger, seats },
             },

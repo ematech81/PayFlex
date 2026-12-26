@@ -120,6 +120,7 @@ export default function HotelBookingConfirmationScreen({ navigation, route }) {
               type:           'hotel_booking',
               amount:         booking?.amount,
               status:         'confirmed',
+              createdAt:      new Date().toISOString(),
               isMerpi:        true,
               bookingDetails: booking,
             },

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, SafeAreaView, TouchableOpacity, Image,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, Image,
   ActivityIndicator, Platform, Modal, FlatList, TextInput, Alert, KeyboardAvoidingView,
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -11,7 +11,7 @@ import { useThem } from 'constants/useTheme';
 import { colors } from 'constants/colors';
 import { StatusBarComponent } from 'component/StatusBar';
 import { formatCurrency } from 'CONSTANT/formatCurrency';
-import { merpiGetBusOperators, merpiGetOperatorRoutes } from 'AuthFunction/paymentService';
+import { merpiGetBusOperators, merpiGetOperatorRoutes, merpiGetCities, merpiGetRoutes } from 'AuthFunction/paymentService';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 // Local calendar date as YYYY-MM-DD (toISOString would shift the day for Nigerian evenings).
@@ -35,8 +35,6 @@ const toLegacyRoute = (r, operator) => ({
   business: { id: operator.id, name: operator.name, photo: operator.photo, slug: operator.slug, type: 'bus' },
 });
 
-const serviceFee = (r) => (Number(r.convenienceFee) || 0) + (Number(r.commission) || 0);
-const hasBreakdown = (r) => r.ticketPrice != null && r.ticketPrice > 0;
 
 // ─── Small pieces ─────────────────────────────────────────────────────────────
 function OperatorAvatar({ operator, size, tc }) {
@@ -111,7 +109,44 @@ function SelectPill({ label, value, placeholder, onPress, disabled, tc, accent }
   );
 }
 
+// ─── Data helpers ─────────────────────────────────────────────────────────────
+// General endpoints answer { success, data: <MERPI body> } and the MERPI body is { data: { <key>: [...], next_page } }.
+const unwrap = (r, key) => {
+  const d = r?.data?.data ?? r?.data ?? r;
+  return { list: Array.isArray(d?.[key]) ? d[key] : [], next: d?.next_page ?? null };
+};
+const isNoRoutes = (e) => /no routes?|not found|404/i.test(e?.message || '');
+const placeText = (p) => [p?.city?.state?.name, p?.city?.name].filter(Boolean).join(' - ') || p?.address || '';
+const serviceFeeOf = (r) => (Number(r?.price_breakdown?.convenience_fee) || 0) + (Number(r?.price_breakdown?.merchant_commission) || 0);
+const ticketOf = (r) => Number(r?.price_breakdown?.ticket_price) || 0;
+const SEARCH_PAGES_MAX = 5;
+const OP_PAGE = 20;
+
+function RouteCard({ route, onPress, tc }) {
+  const biz = route.business || {};
+  return (
+    <TouchableOpacity style={[ss.routeCard, { backgroundColor: tc.card }]} onPress={onPress} activeOpacity={0.88}>
+      <OperatorAvatar operator={{ name: biz.name || '?', photo: biz.photo }} size={40} tc={tc} />
+      <View style={{ flex: 1, marginLeft: 12 }}>
+        <Text style={[ss.routeTitle, { color: tc.heading }]} numberOfLines={1}>{placeText(route.from)} → {placeText(route.to)}</Text>
+        <Text style={[ss.routeSub, { color: tc.primary, fontWeight: '700' }]} numberOfLines={1}>{biz.name || 'Transporter'}</Text>
+        {ticketOf(route) > 0 ? (
+          <Text style={[ss.routeSub, { color: tc.subtext }]} numberOfLines={1}>
+            Ticket {formatCurrency(ticketOf(route), 'NGN')} + service fee {formatCurrency(serviceFeeOf(route), 'NGN')}
+          </Text>
+        ) : null}
+      </View>
+      <View style={[ss.priceBadge, { backgroundColor: tc.primary }]}>
+        <Text style={ss.priceAmount}>{formatCurrency(route.price, 'NGN')}</Text>
+        <Text style={ss.priceSub}>per seat</Text>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
 // ─── Screen ───────────────────────────────────────────────────────────────────
+// Three ways to book:  1) pick a transporter   2) pick departure + destination   3) choose from the suggested list.
+// A transporter narrows (1) the pickers and (3) the list to that operator.
 export default function BusSearchScreen({ navigation }) {
   const dark = useThem();
   const tc = dark ? colors.dark : colors.light;
@@ -122,9 +157,16 @@ export default function BusSearchScreen({ navigation }) {
   const [opsError, setOpsError]     = useState(null);
   const [operator, setOperator]     = useState(null);
 
-  const [catalog, setCatalog]       = useState(null); // { routes, departures }
+  const [catalog, setCatalog]       = useState(null); // operator only: { routes, departures }
   const [catLoading, setCatLoading] = useState(false);
   const [catError, setCatError]     = useState(null);
+  const [visible, setVisible]       = useState(OP_PAGE);
+
+  const [cities, setCities]         = useState([]);
+  const [citiesError, setCitiesError] = useState(null);
+
+  const [suggested, setSuggested]   = useState({ routes: [], next: null, loading: true, more: false, error: null });
+  const [search, setSearch]         = useState({ routes: [], loading: false, error: null, tick: 0 });
 
   const [fromId, setFromId] = useState(null);
   const [toId, setToId]     = useState(null);
@@ -132,17 +174,52 @@ export default function BusSearchScreen({ navigation }) {
   const [showPicker, setShowPicker] = useState(false);
   const [sheet, setSheet]   = useState(null); // 'from' | 'to' | null
 
+  // ── loaders ──
   const loadOperators = useCallback(async () => {
     setOpsLoading(true); setOpsError(null);
     try {
       const r = await merpiGetBusOperators();
       const list = r?.data?.operators ?? r?.operators ?? [];
       setOperators(Array.isArray(list) ? list : []);
-    } catch (e) {
-      setOpsError(e.message || 'Could not load transporters.');
-    } finally { setOpsLoading(false); }
+    } catch (e) { setOpsError(e.message || 'Could not load transporters.'); }
+    finally { setOpsLoading(false); }
   }, []);
-  useEffect(() => { loadOperators(); }, [loadOperators]);
+
+  const loadCities = useCallback(async () => {
+    setCitiesError(null);
+    try {
+      let all = []; let page = 1;
+      for (let g = 0; g < 30; g += 1) {
+        const r = await merpiGetCities({ per_page: 200, page });
+        const { list, next } = unwrap(r, 'cities');
+        all = all.concat(list);
+        if (!next || !list.length || Number(next) <= page) break;
+        page = Number(next);
+      }
+      setCities(all);
+    } catch (e) { setCitiesError(e.message || 'Could not load cities.'); }
+  }, []);
+
+  const loadSuggested = useCallback(async () => {
+    setSuggested((s) => ({ ...s, loading: true, error: null }));
+    try {
+      const { list, next } = unwrap(await merpiGetRoutes({ page: 1 }), 'routes');
+      setSuggested({ routes: list, next, loading: false, more: false, error: null });
+    } catch (e) {
+      setSuggested((s) => ({ ...s, loading: false, error: isNoRoutes(e) ? null : (e.message || 'Could not load routes.') }));
+    }
+  }, []);
+
+  const loadMoreSuggested = async () => {
+    if (!suggested.next || suggested.more) return;
+    setSuggested((s) => ({ ...s, more: true }));
+    try {
+      const { list, next } = unwrap(await merpiGetRoutes({ page: suggested.next }), 'routes');
+      setSuggested((s) => ({ ...s, routes: [...s.routes, ...list], next, more: false }));
+    } catch { setSuggested((s) => ({ ...s, more: false })); }
+  };
+
+  useEffect(() => { loadOperators(); loadCities(); loadSuggested(); }, [loadOperators, loadCities, loadSuggested]);
 
   const loadCatalog = useCallback(async (op) => {
     setCatLoading(true); setCatError(null); setCatalog(null);
@@ -150,34 +227,71 @@ export default function BusSearchScreen({ navigation }) {
       const r = await merpiGetOperatorRoutes(op.id);
       const data = r?.data ?? r;
       setCatalog({ routes: data?.routes || [], departures: data?.departures || [] });
-    } catch (e) {
-      setCatError(e.message || 'Could not load routes.');
-    } finally { setCatLoading(false); }
+    } catch (e) { setCatError(e.message || 'Could not load routes.'); }
+    finally { setCatLoading(false); }
   }, []);
 
   const chooseOperator = (op) => {
-    if (operator?.id === op.id) return;
-    setOperator(op); setFromId(null); setToId(null);
-    loadCatalog(op);
+    if ((operator?.id || null) === (op?.id || null)) return;
+    setOperator(op); setFromId(null); setToId(null); setVisible(OP_PAGE);
+    if (op) loadCatalog(op); else setCatalog(null);
   };
 
+  // Departure + destination across ALL transporters: ask MERPI directly (it filters by city ids).
+  useEffect(() => {
+    if (operator || fromId == null || toId == null) return undefined;
+    let cancelled = false;
+    (async () => {
+      setSearch((s) => ({ ...s, routes: [], loading: true, error: null }));
+      try {
+        let all = []; let page = 1;
+        for (let g = 0; g < SEARCH_PAGES_MAX; g += 1) {
+          const { list, next } = unwrap(await merpiGetRoutes({ from_city_id: fromId, to_city_id: toId, page }), 'routes');
+          all = all.concat(list);
+          if (!next || !list.length || Number(next) <= page) break;
+          page = Number(next);
+        }
+        if (!cancelled) setSearch((s) => ({ ...s, routes: all.filter((r) => String(r.from?.city?.id) === String(fromId) && String(r.to?.city?.id) === String(toId)), loading: false }));
+      } catch (e) {
+        if (!cancelled) setSearch((s) => ({ ...s, routes: [], loading: false, error: isNoRoutes(e) ? null : (e.message || 'Could not search routes.') }));
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [operator, fromId, toId, search.tick]);
+
+  // ── picker sources ──
+  const cityOptions = useMemo(() => cities
+    .map((c) => ({ value: c.id, label: [c.state?.name, c.name].filter(Boolean).join(' - ') }))
+    .sort((a, b) => a.label.localeCompare(b.label)), [cities]);
+
   const departures   = catalog?.departures || [];
-  const fromEntry    = departures.find((d) => d.cityId === fromId) || null;
-  const destinations = fromEntry?.destinations || [];
-  const toEntry      = destinations.find((d) => d.cityId === toId) || null;
+  const fromEntry    = operator ? departures.find((d) => d.cityId === fromId) || null : null;
+  const fromOptions  = operator ? departures.map((d) => ({ value: d.cityId, label: d.label })) : cityOptions;
+  const toOptions    = operator ? (fromEntry?.destinations || []).map((d) => ({ value: d.cityId, label: d.label })) : cityOptions.filter((o) => o.value !== fromId);
+  const fromLabel    = fromOptions.find((o) => o.value === fromId)?.label;
+  const toLabel      = toOptions.find((o) => o.value === toId)?.label;
 
-  const matching = useMemo(() => {
-    if (!catalog || fromId == null || toId == null) return [];
-    return catalog.routes.filter((r) => r.from.cityId === fromId && r.to.cityId === toId);
-  }, [catalog, fromId, toId]);
+  // ── what the list shows ──
+  const mode = operator ? 'operator' : (fromId != null && toId != null ? 'search' : 'suggested');
+  const operatorRoutes = useMemo(() => {
+    if (!operator || !catalog) return [];
+    return catalog.routes
+      .filter((r) => (fromId == null || r.from.cityId === fromId) && (toId == null || r.to.cityId === toId))
+      .map((r) => toLegacyRoute(r, operator));
+  }, [operator, catalog, fromId, toId]);
 
-  const openTrips = (r) => {
-    const legacy = toLegacyRoute(r, operator);
+  const list = mode === 'operator' ? operatorRoutes.slice(0, visible) : mode === 'search' ? search.routes : suggested.routes;
+  const listTitle = mode === 'operator' ? `${operator.name} routes` : mode === 'search' ? 'Available routes' : 'Suggested routes';
+  const listLoading = mode === 'operator' ? catLoading : mode === 'search' ? search.loading : suggested.loading;
+  const listError = mode === 'operator' ? catError : mode === 'search' ? search.error : suggested.error;
+  const retryList = () => (mode === 'operator' ? loadCatalog(operator) : mode === 'search' ? setSearch((s) => ({ ...s, tick: s.tick + 1 })) : loadSuggested());
+
+  const openTrips = (route) => {
     navigation.navigate('ScheduleAndBus', {
-      route: legacy,
+      route,
       depDate: toYMD(date),
-      fromCity: { id: r.from.cityId, name: r.from.city },
-      toCity:   { id: r.to.cityId,   name: r.to.city },
+      fromCity: route.from?.city || {},
+      toCity: route.to?.city || {},
     });
   };
 
@@ -190,41 +304,82 @@ export default function BusSearchScreen({ navigation }) {
     setDate(d);
   };
 
+  const hasSelection = fromId != null || toId != null;
+  const pickersBlocked = operator ? (catLoading || !!catError || departures.length === 0) : (cities.length === 0);
+
   return (
-    <SafeAreaView style={[ss.container, { backgroundColor: tc.background }]}>
-      <StatusBarComponent />
+    <View style={[ss.container, { backgroundColor: tc.background }]}>
+      <StatusBarComponent light />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        <LinearGradient colors={['#1E3A8A', '#4F46E5', '#7C3AED']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={ss.hero}>
-          <View style={ss.heroBadge}><Ionicons name="bus" size={14} color="#FFF" /><Text style={ss.heroBadgeText}>Bus Tickets</Text></View>
+        {/* Header: full width, runs under the status bar */}
+        <LinearGradient colors={['#1E3A8A', '#4F46E5', '#7C3AED']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[ss.hero, { paddingTop: insets.top + 14 }]}>
+          <View style={ss.heroBubbleA} /><View style={ss.heroBubbleB} />
+          <View style={ss.heroTop}>
+            <TouchableOpacity style={ss.backBtn} onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+              <Ionicons name="arrow-back" size={20} color="#FFF" />
+            </TouchableOpacity>
+            <View style={ss.heroBadge}><Ionicons name="bus" size={14} color="#FFF" /><Text style={ss.heroBadgeText}>Bus Tickets</Text></View>
+          </View>
           <Text style={ss.heroTitle}>Where are you{'\n'}travelling to?</Text>
-          <Text style={ss.heroSub}>Choose your transporter, then your trip</Text>
+          <Text style={ss.heroSub}>Search a trip, pick a transporter, or choose a suggested route</Text>
         </LinearGradient>
 
-        {/* 1 · Transporter */}
-        <Text style={[ss.sectionTitle, { color: tc.heading }]}>1 · Choose a transporter</Text>
+        {/* Search card overlaps the header */}
+        <View style={[ss.searchCard, { backgroundColor: tc.card }]}>
+          <View style={ss.cardHead}>
+            <Text style={[ss.cardTitle, { color: tc.heading }]}>Find your trip</Text>
+            {hasSelection && (
+              <TouchableOpacity onPress={() => { setFromId(null); setToId(null); }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Text style={[ss.resetText, { color: tc.primary }]}>Reset</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+          {operator && (
+            <View style={[ss.scopeTag, { backgroundColor: `${tc.primary}14` }]}>
+              <Ionicons name="bus-outline" size={14} color={tc.primary} />
+              <Text style={[ss.scopeText, { color: tc.primary }]} numberOfLines={1}>Only {operator.name}</Text>
+              <TouchableOpacity onPress={() => chooseOperator(null)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Ionicons name="close-circle" size={16} color={tc.primary} />
+              </TouchableOpacity>
+            </View>
+          )}
+          <SelectPill label="DEPARTURE" value={fromLabel} placeholder={pickersBlocked ? 'Loading…' : 'Select departure'} accent={tc.primary} tc={tc} disabled={pickersBlocked} onPress={() => setSheet('from')} />
+          <View style={{ height: 10 }} />
+          <SelectPill label="DESTINATION" value={toLabel} placeholder={fromId == null ? 'Choose departure first' : 'Select destination'} accent="#10B981" tc={tc} disabled={fromId == null || pickersBlocked} onPress={() => setSheet('to')} />
+          <View style={{ height: 10 }} />
+          <TouchableOpacity style={[ss.pill, { backgroundColor: tc.background, borderColor: tc.border || '#E5E5EA' }]} onPress={() => setShowPicker(true)} activeOpacity={0.82}>
+            <View style={{ flex: 1 }}>
+              <Text style={[ss.pillLabel, { color: tc.subtext }]}>DEPARTURE DATE</Text>
+              <Text style={[ss.pillValue, { color: tc.heading }]}>{fmtDay(date)}</Text>
+            </View>
+            <Ionicons name="calendar-outline" size={18} color={tc.primary} />
+          </TouchableOpacity>
+          {citiesError && !operator ? <Text style={[ss.errorText, { marginTop: 10, marginBottom: 0 }]}>{citiesError}</Text> : null}
+        </View>
+
+        {/* Transporters */}
+        <Text style={[ss.sectionTitle, { color: tc.heading }]}>Choose a transporter</Text>
         {opsLoading ? (
           <ActivityIndicator style={{ marginVertical: 24 }} color={tc.primary} />
         ) : opsError ? (
           <View style={[ss.card, { backgroundColor: tc.card }]}>
-            <Text style={[ss.errorText]}>{opsError}</Text>
+            <Text style={ss.errorText}>{opsError}</Text>
             <TouchableOpacity style={[ss.retryBtn, { backgroundColor: tc.primary }]} onPress={loadOperators}><Text style={ss.retryText}>Retry</Text></TouchableOpacity>
-          </View>
-        ) : operators.length === 0 ? (
-          <View style={[ss.card, { backgroundColor: tc.card }]}>
-            <Text style={[ss.emptyText, { color: tc.subtext }]}>No transporters are available right now. Please try again later.</Text>
           </View>
         ) : (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={ss.opRow}>
-            {operators.map((op) => {
-              const sel = operator?.id === op.id;
+            {[{ id: null, name: 'All transporters' }, ...operators].map((op) => {
+              const sel = (operator?.id || null) === op.id;
               return (
                 <TouchableOpacity
-                  key={op.id}
+                  key={op.id || 'all'}
                   style={[ss.opChip, { backgroundColor: sel ? `${tc.primary}14` : tc.card, borderColor: sel ? tc.primary : tc.border || '#E5E5EA' }]}
-                  onPress={() => chooseOperator(op)}
+                  onPress={() => chooseOperator(op.id ? op : null)}
                   activeOpacity={0.85}
                 >
-                  <OperatorAvatar operator={op} size={44} tc={tc} />
+                  {op.id ? <OperatorAvatar operator={op} size={44} tc={tc} /> : (
+                    <View style={[ss.allIcon, { backgroundColor: `${tc.primary}18` }]}><Ionicons name="apps" size={22} color={tc.primary} /></View>
+                  )}
                   <Text style={[ss.opName, { color: sel ? tc.primary : tc.heading }]} numberOfLines={2}>{op.name}</Text>
                   {sel && <Ionicons name="checkmark-circle" size={16} color={tc.primary} style={ss.opCheck} />}
                 </TouchableOpacity>
@@ -233,73 +388,40 @@ export default function BusSearchScreen({ navigation }) {
           </ScrollView>
         )}
 
-        {/* 2 · Trip */}
-        {operator && (
+        {/* Routes */}
+        <Text style={[ss.sectionTitle, { color: tc.heading }]}>{listTitle}</Text>
+        {listLoading ? (
+          <View style={[ss.card, { backgroundColor: tc.card, alignItems: 'center' }]}>
+            <ActivityIndicator color={tc.primary} />
+            <Text style={[ss.emptyText, { color: tc.subtext, marginTop: 10 }]}>Loading routes…</Text>
+          </View>
+        ) : listError ? (
+          <View style={[ss.card, { backgroundColor: tc.card }]}>
+            <Text style={ss.errorText}>{listError}</Text>
+            <TouchableOpacity style={[ss.retryBtn, { backgroundColor: tc.primary }]} onPress={retryList}><Text style={ss.retryText}>Retry</Text></TouchableOpacity>
+          </View>
+        ) : list.length === 0 ? (
+          <View style={[ss.card, { backgroundColor: tc.card }]}>
+            <Text style={[ss.emptyText, { color: tc.subtext }]}>
+              {mode === 'search' ? 'No routes found for this trip. Try a different departure or destination.'
+                : mode === 'operator' ? `${operator.name} has no routes for this selection.`
+                : 'No routes are available right now. Please try again later.'}
+            </Text>
+          </View>
+        ) : (
           <>
-            <Text style={[ss.sectionTitle, { color: tc.heading }]}>2 · Your trip with {operator.name}</Text>
-            {catLoading ? (
-              <View style={[ss.card, { backgroundColor: tc.card, alignItems: 'center' }]}>
-                <ActivityIndicator color={tc.primary} />
-                <Text style={[ss.emptyText, { color: tc.subtext, marginTop: 10 }]}>Loading routes…</Text>
-              </View>
-            ) : catError ? (
-              <View style={[ss.card, { backgroundColor: tc.card }]}>
-                <Text style={ss.errorText}>{catError}</Text>
-                <TouchableOpacity style={[ss.retryBtn, { backgroundColor: tc.primary }]} onPress={() => loadCatalog(operator)}><Text style={ss.retryText}>Retry</Text></TouchableOpacity>
-              </View>
-            ) : departures.length === 0 ? (
-              <View style={[ss.card, { backgroundColor: tc.card }]}>
-                <Text style={[ss.emptyText, { color: tc.subtext }]}>{operator.name} has no routes available right now. Try another transporter.</Text>
-              </View>
-            ) : (
-              <View style={[ss.card, { backgroundColor: tc.card }]}>
-                <SelectPill label="DEPARTURE" value={fromEntry?.label} placeholder="Select departure" accent={tc.primary} tc={tc} onPress={() => setSheet('from')} />
-                <View style={{ height: 10 }} />
-                <SelectPill label="DESTINATION" value={toEntry?.label} placeholder={fromEntry ? 'Select destination' : 'Choose departure first'} accent="#10B981" tc={tc} disabled={!fromEntry} onPress={() => setSheet('to')} />
-                <View style={{ height: 10 }} />
-                <TouchableOpacity
-                  style={[ss.pill, { backgroundColor: tc.background, borderColor: tc.border || '#E5E5EA' }]}
-                  onPress={() => setShowPicker(true)}
-                  activeOpacity={0.82}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text style={[ss.pillLabel, { color: tc.subtext }]}>DEPARTURE DATE</Text>
-                    <Text style={[ss.pillValue, { color: tc.heading }]}>{fmtDay(date)}</Text>
-                  </View>
-                  <Ionicons name="calendar-outline" size={18} color={tc.primary} />
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {/* 3 · Matching routes */}
-            {fromEntry && toEntry && (
-              <>
-                <Text style={[ss.sectionTitle, { color: tc.heading }]}>3 · Available routes</Text>
-                {matching.length === 0 ? (
-                  <View style={[ss.card, { backgroundColor: tc.card }]}>
-                    <Text style={[ss.emptyText, { color: tc.subtext }]}>No route found for this trip.</Text>
-                  </View>
-                ) : matching.map((r) => (
-                  <TouchableOpacity key={r.id} style={[ss.routeCard, { backgroundColor: tc.card }]} onPress={() => openTrips(r)} activeOpacity={0.88}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[ss.routeTitle, { color: tc.heading }]} numberOfLines={1}>{fromEntry.label} → {toEntry.label}</Text>
-                      {r.terminal?.name ? <Text style={[ss.routeSub, { color: tc.subtext }]} numberOfLines={1}>Terminal: {r.terminal.name}</Text> : null}
-                      {hasBreakdown(r) ? (
-                        <Text style={[ss.routeSub, { color: tc.subtext }]}>
-                          Ticket {formatCurrency(r.ticketPrice, 'NGN')} + service fee {formatCurrency(serviceFee(r), 'NGN')}
-                        </Text>
-                      ) : null}
-                    </View>
-                    <View style={[ss.priceBadge, { backgroundColor: tc.primary }]}>
-                      <Text style={ss.priceAmount}>{formatCurrency(r.price, 'NGN')}</Text>
-                      <Text style={ss.priceSub}>per seat</Text>
-                    </View>
-                    <Ionicons name="chevron-forward" size={18} color={tc.subtext} style={{ marginLeft: 8 }} />
-                  </TouchableOpacity>
-                ))}
-                <Text style={[ss.note, { color: tc.subtext }]}>The price shown is the total you pay per seat, including the service fee.</Text>
-              </>
-            )}
+            {list.map((r) => <RouteCard key={`${r.id}-${r.business?.id || ''}`} route={r} tc={tc} onPress={() => openTrips(r)} />)}
+            {mode === 'operator' && operatorRoutes.length > visible ? (
+              <TouchableOpacity style={[ss.moreBtn, { borderColor: tc.primary }]} onPress={() => setVisible((v) => v + OP_PAGE)}>
+                <Text style={[ss.moreText, { color: tc.primary }]}>Show more routes</Text>
+              </TouchableOpacity>
+            ) : null}
+            {mode === 'suggested' && suggested.next ? (
+              <TouchableOpacity style={[ss.moreBtn, { borderColor: tc.primary }]} onPress={loadMoreSuggested} disabled={suggested.more}>
+                {suggested.more ? <ActivityIndicator color={tc.primary} /> : <Text style={[ss.moreText, { color: tc.primary }]}>Show more routes</Text>}
+              </TouchableOpacity>
+            ) : null}
+            <Text style={[ss.note, { color: tc.subtext }]}>The price shown is the total you pay per seat, including the service fee.</Text>
           </>
         )}
       </ScrollView>
@@ -311,7 +433,7 @@ export default function BusSearchScreen({ navigation }) {
       <PickerSheet
         visible={sheet === 'from'}
         title="Select departure"
-        options={departures.map((d) => ({ value: d.cityId, label: d.label }))}
+        options={fromOptions}
         onSelect={(o) => { setFromId(o.value); setToId(null); }}
         onClose={() => setSheet(null)}
         tc={tc}
@@ -320,27 +442,38 @@ export default function BusSearchScreen({ navigation }) {
       <PickerSheet
         visible={sheet === 'to'}
         title="Select destination"
-        options={destinations.map((d) => ({ value: d.cityId, label: d.label }))}
+        options={toOptions}
         onSelect={(o) => setToId(o.value)}
         onClose={() => setSheet(null)}
         tc={tc}
         bottomInset={insets.bottom}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const ss = StyleSheet.create({
   container: { flex: 1 },
-  hero: { marginHorizontal: 16, marginTop: 12, borderRadius: 24, padding: 22 },
-  heroBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, marginBottom: 14 },
+  hero: { paddingHorizontal: 22, paddingBottom: 74, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, overflow: 'hidden' },
+  heroBubbleA: { position: 'absolute', width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(255,255,255,0.07)', top: -60, right: -50 },
+  heroBubbleB: { position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(255,255,255,0.06)', bottom: 10, left: -50 },
+  heroTop: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 },
+  backBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
+  heroBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14 },
   heroBadgeText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
-  heroTitle: { color: '#FFF', fontSize: 26, fontWeight: '800', lineHeight: 32 },
-  heroSub: { color: 'rgba(255,255,255,0.85)', fontSize: 13, marginTop: 8 },
-  sectionTitle: { fontSize: 16, fontWeight: '800', marginHorizontal: 20, marginTop: 22, marginBottom: 10 },
+  heroTitle: { color: '#FFF', fontSize: 28, fontWeight: '800', lineHeight: 35 },
+  heroSub: { color: 'rgba(255,255,255,0.85)', fontSize: 13, marginTop: 8, lineHeight: 19 },
+  searchCard: { marginHorizontal: 16, marginTop: -48, borderRadius: 24, padding: 16, shadowColor: '#1E1B4B', shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
+  cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  cardTitle: { fontSize: 16, fontWeight: '800' },
+  resetText: { fontSize: 13, fontWeight: '700' },
+  scopeTag: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, marginBottom: 12, maxWidth: '100%' },
+  scopeText: { fontSize: 12, fontWeight: '700', flexShrink: 1 },
+  sectionTitle: { fontSize: 16, fontWeight: '800', marginHorizontal: 20, marginTop: 24, marginBottom: 10 },
   card: { marginHorizontal: 16, borderRadius: 20, padding: 16, shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   opRow: { paddingHorizontal: 16, gap: 10 },
   opChip: { width: 112, borderWidth: 1.5, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 8, alignItems: 'center', gap: 8 },
+  allIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   opName: { fontSize: 12, fontWeight: '700', textAlign: 'center' },
   opCheck: { position: 'absolute', top: 6, right: 6 },
   pill: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12 },
@@ -352,6 +485,8 @@ const ss = StyleSheet.create({
   priceBadge: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, alignItems: 'center', marginLeft: 10 },
   priceAmount: { color: '#FFF', fontSize: 14, fontWeight: '900' },
   priceSub: { color: 'rgba(255,255,255,0.8)', fontSize: 9, fontWeight: '600', marginTop: 1 },
+  moreBtn: { alignSelf: 'center', borderWidth: 1.5, borderRadius: 14, paddingHorizontal: 26, paddingVertical: 11, marginTop: 4, marginBottom: 8, minWidth: 170, alignItems: 'center' },
+  moreText: { fontSize: 13, fontWeight: '800' },
   note: { fontSize: 11, marginHorizontal: 20, marginTop: 4 },
   emptyText: { fontSize: 13, textAlign: 'center', paddingVertical: 8 },
   errorText: { color: '#EF4444', fontSize: 13, textAlign: 'center', marginBottom: 12 },
